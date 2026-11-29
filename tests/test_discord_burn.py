@@ -600,3 +600,72 @@ def test_le_module_est_dans_le_registre_du_hub():
     `calendrier`, absent du repli du cron pendant des semaines."""
     from scraper import discord_hub
     assert discord_hub.MODULES.get("burn") is B.run
+
+
+# ---------------------------------------------------------------------------
+# 29/11/2026 — la virgule que gspread avalait (« 699 $ » pour 6,99 $)
+# ---------------------------------------------------------------------------
+
+class _OngletFR:
+    """Un onglet du Sheet tel que l'API le rend : des TEXTES a la francaise.
+    `numericise_ignore=["all"]` -> textes bruts ; sinon le `numericise` de
+    gspread, qui retire les virgules (le defaut d'origine)."""
+
+    def __init__(self, lignes):
+        self.lignes = lignes
+
+    def get_all_records(self, numericise_ignore=(), **_):
+        from gspread.utils import numericise
+        if list(numericise_ignore) == ["all"]:
+            return [dict(r) for r in self.lignes]
+        return [{k: numericise(v) for k, v in r.items()} for r in self.lignes]
+
+
+class _SheetFR:
+    def __init__(self, onglets):
+        self.onglets = onglets
+
+    def worksheet(self, nom):
+        if nom not in self.onglets:
+            raise KeyError(nom)
+        return _OngletFR(self.onglets[nom])
+
+
+def _sheet_weapon_x():
+    # Valeurs du Sheet relevees le 28/11 (colonne `atl_brut` du catalogue) :
+    # Weapon X-Men Vol. 1 #1 (1995), SECRET_RARE.
+    return _SheetFR({"🟢C-COMICS": [{
+        "series_uuid": "7DE81831-DB10-4B2C-B830-B669F1F2BE32",
+        "veve_uuid": "", "veve_comic_name": "Weapon X #1 1995",
+        "rarity": "SECRET_RARE", "supply": "1 000", "supply_withheld": "99",
+        "store_price_gems": "6,99", "atl": "6,99", "ath": "196",
+        "releaseDate": "03/11/2026"}]})
+
+
+def test_montants_lus_a_la_francaise():
+    assert B._montant("6,99") == 6.99
+    assert B._montant("8 888,88") == 8888.88
+    assert B._montant("1 500") == 1500.0
+    assert B._montant("6.99") == 6.99
+    assert B._montant("") == "" and B._montant(None) == ""
+    assert B._montant("n/a") == ""
+
+
+def test_decor_ne_multiplie_plus_par_cent():
+    fiches, _ = B.decor(_sheet_weapon_x())
+    f = fiches["7de81831-db10-4b2c-b830-b669f1f2be32"]
+    assert f["atl"] == 6.99 and f["ath"] == 196.0 and f["prix"] == 6.99
+    # Les autres colonnes passent par le meme `numericise` qu'avant.
+    assert f["supply"] == 1000 and f["retenues"] == 99
+    assert not B.extremes_incoherents(f)
+    lignes = B._lignes_fiche(f, "", {}, "comic")
+    texte = " ".join(lignes)
+    assert "ATL 6,99 $" in texte and "ATH 196 $" in texte
+    assert "Prix boutique **6,99 $**" in texte
+    assert "699" not in texte
+
+
+def test_lecture_d_origine_rendait_699():
+    """Contre-epreuve : l'ancienne lecture (numericise) rendait bien 699."""
+    lignes = _sheet_weapon_x().worksheet("🟢C-COMICS").get_all_records()
+    assert lignes[0]["atl"] == 699

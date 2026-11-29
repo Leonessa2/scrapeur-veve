@@ -86,7 +86,9 @@ import requests
 from scraper import burn_prevu
 from scraper import discord_api as api
 from scraper import veve_detail
-from scraper.discord_drops import _n, _prix, _records
+from gspread.utils import numericise as _numericise
+
+from scraper.discord_drops import _n, _prix
 from scraper.export_elements import lire_notes
 from scraper.sheets import _client
 
@@ -390,6 +392,55 @@ def calcul(c: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------------------
+# 🔢 29/11/2026 — LA VIRGULE QUE GSPREAD AVALE (« 699 $ » pour un comic a 6,99 $)
+# ---------------------------------------------------------------------------
+# Le Sheet est en francais : une cellule de prix revient « 6,99 ». Or
+# `get_all_records()` passe chaque cellule dans `gspread.utils.numericise`, qui
+# RETIRE LES VIRGULES (separateur de milliers anglais) : « 6,99 » -> 699,
+# « 9,5 » -> 95. Releve par le Bot sur les cartes de Weapon X, Magik et Strange
+# Tales ; le log du 28/11 le montrait deja : « ATL 699 > ATH 196 ».
+# ⭐ C'est AUSSI la vraie cause de la « double echelle » du prix boutique des
+# comics (« 798 = 7,98 », cf. `discord_drops._prix`) : le garde-fou /100 reste,
+# il est idempotent sur une valeur juste.
+# ⛔ On ne touche PAS a `discord_drops._records` (partage avec drops,
+# calendrier, annonce) : on lit ICI les cellules en texte, et seuls les trois
+# montants affiches sont lus a la francaise. Toutes les autres colonnes passent
+# par le MEME `numericise` qu'avant : rien d'autre ne change.
+MONTANTS_FR = ("store_price_gems", "atl", "ath")
+
+
+def _montant(x) -> Any:
+    """Une cellule de prix lue en TEXTE -> float, ou "" si vide ou illisible.
+    « 6,99 » -> 6.99 · « 8 888,88 » -> 8888.88 · « 6.99 » -> 6.99 · « » -> "".
+    ⭐ Illisible = rien d'affiche : une carte muette reste vraie."""
+    if isinstance(x, bool):
+        return ""
+    if isinstance(x, (int, float)):
+        return float(x)
+    t = str(x if x is not None else "")
+    for espace in ("\u202f", "\u00a0", " "):
+        t = t.replace(espace, "")
+    t = t.replace(",", ".").strip()
+    if not t:
+        return ""
+    try:
+        return float(t)
+    except ValueError:
+        return ""
+
+
+def _lignes_sheet(sh, tab: str) -> List[Dict[str, Any]]:
+    """Les lignes d'un onglet, les montants lus a la francaise."""
+    try:
+        brutes = sh.worksheet(tab).get_all_records(numericise_ignore=["all"])
+    except Exception as e:                                  # noqa: BLE001
+        print(f"lecture de {tab} impossible : {e}", file=sys.stderr)
+        return []
+    return [{k: (_montant(v) if k in MONTANTS_FR else _numericise(v))
+             for k, v in r.items()} for r in brutes]
+
+
 def decor(sh) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, str]]:
     """{uuid -> fiche} depuis le Sheet, indexe par series_uuid ET veve_uuid, et
     {cle -> note} depuis 🏆A-CLASSEMENT.
@@ -399,7 +450,7 @@ def decor(sh) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, str]]:
     l'une OU l'autre selon la famille, et on ne sait pas laquelle a l'avance."""
     fiches: Dict[str, Dict[str, Any]] = {}
     for tab, genre in TABS:
-        for r in _records(sh, tab):
+        for r in _lignes_sheet(sh, tab):
             cles = [str(r.get("series_uuid") or "").strip().lower(),
                     str(r.get("veve_uuid") or "").strip().lower()]
             for cle in [c for c in cles if c]:
