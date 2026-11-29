@@ -6,7 +6,9 @@
 >
 > Journal :
 > - v5 (29/11/2026, accord de Preda, demande de VeVe France) : **trois
->   fichiers ajoutés pour l'accueil des sites** (sections 6 à 8) : releases
+>   fichiers ajoutés pour l'accueil des sites** (sections 6 à 8 ; classements
+>   avec au moins 5 ventes réelles sur 7 jours, colonnes `rarete` et
+>   `ventes_7j`, décision de Preda du 29/11 vers 11 h 45) : releases
 >   `drops`, `cours-omi` et `classements` de `Leonessa2/jetonveve`. Rien
 >   d'existant ne change. ⚠️ **Pas encore publiés** : `accueil.yml` tourne
 >   interrupteur éteint (`CONTRAT_ACCUEIL`) jusqu'au go de Preda ; la date de
@@ -381,8 +383,11 @@ fichier « floor du jour ») entre J−7 et J, J = date de collecte du fichier
 - ses deux floors sont **≥ 1 $** ;
 - elle est **sortie depuis au moins 7 jours** ;
 - la hausse est strictement positive (moins de 5 lignes si moins de 5 hausses) ;
-- (réglage `ventes_min`, voir ci-dessous) elle a au moins `ventes_min` ventes
-  réelles (VeVe + StackR) dans les 7 jours.
+- elle a **au moins 5 ventes réelles** (VeVe + StackR, fichier des ventes du
+  Scrapeur) dans les 7 jours qui finissent à J (décision de Preda du
+  29/11/2026 : sans cette condition, le top 5 n'est fait que de fiches sans
+  marché ; `ventes_min` = 5 dans `classements.json`). Fichier des ventes
+  absent = pas de classement ce jour-là (la release garde sa dernière copie).
 Égalité : le floor le plus haut d'abord.
 
 | Colonne | Contenu |
@@ -393,8 +398,10 @@ fichier « floor du jour ») entre J−7 et J, J = date de collecte du fichier
 | `variation_7j_pct` | Hausse en %, une décimale |
 | `ventes_7j` | Ventes réelles comptées sur les 7 jours (vide si le fichier des ventes manquait) |
 
-⚠️ `ventes_min` : **décision de Preda en attente** (0 = règle telle
-qu'accordée ; 5 = proposé après mesure du 29/11, voir REPRISE du Scrapeur).
+Colonnes `rarete` et `ventes_7j` ajoutées à la proposition du 29/11 (accord
+de Preda) : un comic a une ligne par rareté, et le nombre de ventes montre que
+la hausse vient d'un vrai marché. ⚠️ Le fichier des ventes garde au plus 10
+ventes par pièce : `ventes_7j` vaut donc au plus 10 par pièce vendue.
 
 ## 9. Règles communes aux sections 6 à 8
 - Point décimal partout ; une valeur inconnue est **vide**.
