@@ -240,7 +240,16 @@ def scrape_blog(max_pages: int = 0) -> List[Dict[str, Any]]:
     cap = max_pages if max_pages > 0 else SAFETY_PAGE_CAP
     while page <= cap:
         url = f"{BLOG_BASE}/" if page == 1 else f"{BLOG_BASE}/page/{page}/"
-        html = _get(session, url)
+        try:
+            html = _get(session, url)
+        except RuntimeError as e:
+            if page == 1:
+                raise
+            # 29/11/2026 : veve.me bloque parfois les pages 2+ depuis GitHub
+            # (boucle de redirections puis 403). La page 1 porte les nouveaux
+            # articles : on garde ce qui est lu au lieu de tout faire échouer.
+            print(f"    page {page} bloquee, arret de la liste ici : {e}", flush=True)
+            break
         if html is None:
             break
         cards = parse_listing(html)
