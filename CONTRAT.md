@@ -1,10 +1,16 @@
-# CONTRAT — v4.3 (28/11/2026)
+# CONTRAT — v5 (29/11/2026)
 
 > Ce que le Scrapeur publie et comment le lire. **Fait foi pour tous les
 > projets du réseau VeVe.** Toute modification = nouvelle version, annoncée,
 > jamais en silence ; on ajoute des champs, on n'en retire pas sans prévenir.
 >
 > Journal :
+> - v5 (29/11/2026, accord de Preda, demande de VeVe France) : **trois
+>   fichiers ajoutés pour l'accueil des sites** (sections 6 à 8) : releases
+>   `drops`, `cours-omi` et `classements` de `Leonessa2/jetonveve`. Rien
+>   d'existant ne change. ⚠️ **Pas encore publiés** : `accueil.yml` tourne
+>   interrupteur éteint (`CONTRAT_ACCUEIL`) jusqu'au go de Preda ; la date de
+>   première publication sera écrite ici.
 > - v4.3 (28/11/2026, go de Preda) : **avant le 01/01/2023, plafond relevé à
 >   100 000 $** (bullrun 2021-2022) pour l'ATH/ATL et le marquage suspect ; un
 >   floor de 15 000 $ à 100 000 $ de cette période ne compte que s'il n'est pas
@@ -319,4 +325,80 @@ UTC ; GitHub peut retarder).
 
 **Première collecte** : 28/11/2026 à 05:30 UTC (jetonveve run 46112401590),
 **7 bannières**.
+
+
+## 6. Calendrier des drops — release `drops` (v5, accord de Preda du 29/11/2026)
+
+**Où** : release `drops` de `Leonessa2/jetonveve`, `drops.csv` et
+`drops.json` (`{"collecte": "AAAA-MM-JJTHH:MM:SSZ", "lignes": …, "sha256": …,
+"contrat": "v5", "fenetre": [7, 14]}`). Remplacée une fois par jour
+(`accueil.yml`, prévu à 09:11 UTC, après le `catalogue`).
+
+**Contenu** : une ligne par fiche (une rareté = une ligne) sortie du J−7 au
+J+14, J = jour UTC de la collecte. Tiré du `catalogue`, qui contient aussi les
+fiches à venir quand le tracker les connaît. Trié par date, heure, nom, rareté.
+
+| Colonne | Contenu |
+|---|---|
+| `uuid`, `series_uuid` | Identifiants VeVe de la fiche et de sa série (comics) |
+| `type` | `comic` ou `collectible` |
+| `nom`, `marque`, `licence` | Comme dans le `catalogue` (`name_display` sinon `name`, `brand`, `licensor`) |
+| `date_sortie` | `AAAA-MM-JJ` |
+| `heure_utc` | `HH:MM` en UTC, **vide pour les comics** (le catalogue n'a pas leur heure ; jamais devinée) |
+| `image` | Adresse complète de l'image VeVe (à afficher sans la stocker) |
+| `tirage` | Nombre entier, vide si inconnu |
+| `rarete` | `COMMON`, `UNCOMMON`, `RARE`, `ULTRA_RARE`, `SECRET_RARE`… |
+| `prix_boutique` | Point décimal (dollars/gems), vide si inconnu |
+| `statut` | `a_venir` si la sortie est après la collecte, sinon **vide** (« en vente » et « épuisé » ne sont pas connus de façon fiable) |
+
+Mesuré le 29/11/2026 sur copie : 160 lignes, dont 21 à venir.
+
+## 7. Cours de l'OMI — release `cours-omi` (v5)
+
+**Où** : release `cours-omi` de `Leonessa2/jetonveve`, `omi.csv` et `omi.json`.
+Source : gate.io, paire `OMI_USDT`, bougies d'un jour (la même source que la
+conversion des ventes StackR).
+
+- `omi.csv` : `date` (`AAAA-MM-JJ`, jour UTC), `prix_usd` (clôture du jour,
+  point décimal) ; les **120 derniers jours fermés** ; un jour non couvert est
+  absent (jamais un cours voisin).
+- `omi.json` : `collecte`, `lignes`, `sha256`, `contrat`, `source`,
+  `prix_usd` (dernier prix connu, bougie du jour en cours), `variation_7j_pct`
+  (par rapport à la clôture de J−7, en %, deux décimales ; `null` si J−7
+  manque), `mesure` (date et heure UTC de la lecture).
+
+## 8. Classements du moment — release `classements` (v5)
+
+**Où** : release `classements` de `Leonessa2/jetonveve`, `classements.csv` et
+`classements.json` (`collecte`, `lignes`, `sha256`, `contrat`, `jour`,
+`recul_jours`, `ventes_min`).
+
+**Règle** (accord de Preda du 29/11/2026) : pour chaque type (`comic`,
+`collectible`), les **5 plus fortes hausses du floor du jour** (section 3.1,
+fichier « floor du jour ») entre J−7 et J, J = date de collecte du fichier
+« floor du jour » ; une fiche ne compte que si :
+- ses deux floors existent et ne sont **pas suspects** (section 3.2) ;
+- ses deux floors sont **≥ 1 $** ;
+- elle est **sortie depuis au moins 7 jours** ;
+- la hausse est strictement positive (moins de 5 lignes si moins de 5 hausses) ;
+- (réglage `ventes_min`, voir ci-dessous) elle a au moins `ventes_min` ventes
+  réelles (VeVe + StackR) dans les 7 jours.
+Égalité : le floor le plus haut d'abord.
+
+| Colonne | Contenu |
+|---|---|
+| `type`, `rang` | `comic`/`collectible`, 1 à 5 |
+| `uuid`, `nom`, `rarete`, `marque`, `image` | Comme dans le `catalogue` |
+| `floor`, `floor_j7` | Floor du jour à J et à J−7, point décimal |
+| `variation_7j_pct` | Hausse en %, une décimale |
+| `ventes_7j` | Ventes réelles comptées sur les 7 jours (vide si le fichier des ventes manquait) |
+
+⚠️ `ventes_min` : **décision de Preda en attente** (0 = règle telle
+qu'accordée ; 5 = proposé après mesure du 29/11, voir REPRISE du Scrapeur).
+
+## 9. Règles communes aux sections 6 à 8
+- Point décimal partout ; une valeur inconnue est **vide**.
+- Un fichier qui n'a pas pu être fabriqué (source muette) **n'est pas
+  remplacé** : la release garde sa dernière bonne copie et le run sort en
+  rouge. Fichier absent ou vide côté site = bloc masqué.
 
