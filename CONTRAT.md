@@ -10,9 +10,9 @@
 >   avec au moins 5 ventes réelles sur 7 jours, colonnes `rarete` et
 >   `ventes_7j`, décision de Preda du 29/11 vers 11 h 45) : releases
 >   `drops`, `cours-omi` et `classements` de `Leonessa2/jetonveve`. Rien
->   d'existant ne change. ⚠️ **Pas encore publiés** : `accueil.yml` tourne
->   interrupteur éteint (`CONTRAT_ACCUEIL`) jusqu'au go de Preda ; la date de
->   première publication sera écrite ici.
+>   d'existant ne change. ✅ **Première publication le 29/11/2026 à 10:56
+>   UTC** (go de Preda, `CONTRAT_ACCUEIL` = 1 ; jetonveve run 46254732754) :
+>   160 drops, 120 jours de cours, 10 lignes de classements.
 > - v4.3 (28/11/2026, go de Preda) : **avant le 01/01/2023, plafond relevé à
 >   100 000 $** (bullrun 2021-2022) pour l'ATH/ATL et le marquage suspect ; un
 >   floor de 15 000 $ à 100 000 $ de cette période ne compte que s'il n'est pas
