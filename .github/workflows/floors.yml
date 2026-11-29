@@ -58,12 +58,14 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
           FLOORS_MAX: ${{ github.event.inputs.max || '0' }}
-          # ⛔ 26/11/2026 : la variable de depot vaut « bridge », mais le pont
-          # (jetonveve data/hprix_feed.csv) n'a plus rien ecrit depuis le
-          # 09/10/2026 -> floors collectibles figes. On FORCE « self » tant que
-          # le pont est en panne (aucune double ecriture possible : il est
-          # muet). REVENIR : remettre `|| vars.FLOORS_FLOOR_SOURCE` une fois le
-          # pont repare (voir REPRISE.md du projet Scrapeur).
-          FLOORS_FLOOR_SOURCE: ${{ github.event.inputs.floor_source || 'self' }}
+          # ✅ 29/11/2026 : pont remesure et REBRANCHE. jetonveve
+          # data/hprix_feed.csv ecrit de nouveau toutes les heures (floor-watch,
+          # pinger repare le 26/11) et hprix-bridge.yml l'ingere sans echec
+          # (watermark a jour, 8 passages verts du 25 au 29/11). Avec « self »
+          # force, les DEUX sources ecrivaient le floor (le va-et-vient du
+          # 29/07). Retour a la variable de depot (« bridge »).
+          # Historique : du 26/11 au 29/11, « self » force (pont muet depuis
+          # le 09/10). REVENIR a « self » : champ de lancement floor_source.
+          FLOORS_FLOOR_SOURCE: ${{ github.event.inputs.floor_source || vars.FLOORS_FLOOR_SOURCE || 'bridge' }}
           APIFY_PROXY_PASSWORD: ${{ secrets.APIFY_PROXY_PASSWORD }}
         run: python -m scraper.floors
