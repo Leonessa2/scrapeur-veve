@@ -704,7 +704,7 @@ b8335d89-2493-4e7a-9a56-13e979c4063b,586bd67b-6ffc-4cc2-900f-605a17f2568b,Cuddle
 f19b84e8-7d86-46a6-b180-ed0edd777e5c,5880f307-d899-400c-bf02-ba85b3b87bf7,Edo Imperial Royal Guard - Pierce Through,collectible,ULTRA_RARE,,350,11,7,,Dark Side Collection,Star Wars,15,2026-09-05,140,2026-10-25
 6d1fa821-b2bd-47cc-94c6-af85c41a9fb6,ff9732b3-fcd3-4856-9502-b94cf939ab6f,Edo Scout Trooper - Kunai Throw,collectible,ULTRA_RARE,,350,11,5,,Dark Side Collection,Star Wars,14,2026-11-28,32.95,2026-06-26
 4f5842c9-cddf-45f5-8585-f68f73e6f227,2769be51-92b2-44ee-b3c6-75bfc2839325,Edo Stormtrooper - Volley,collectible,ULTRA_RARE,,350,11,4,,Dark Side Collection,Star Wars,20,2026-10-21,133,2026-10-25
-c8a76df1-5979-4917-8189-5ecb4a2e4225,ebc46ecf-3c4c-4919-9f4c-137367a5e2c1,KABOOM,collectible,SECRET_RARE,,350,12,8,,Fun Fridays,VeVe,11,2026-07-29,33.33,2026-10-03
+c8a76df1-5979-4917-8189-5ecb4a2e4225,ebc46ecf-3c4c-4919-9f4c-137367a5e2c1,KABOOM,collectible,SECRET_RARE,FE,350,12,8,,Fun Fridays,VeVe,11,2026-07-29,33.33,2026-10-03
 22051b59-d148-440f-8d9e-550d1da58555,616f08c3-b10b-44ce-9b0d-9b3df2745637,Marvel Iron Man 18” – Superior,collectible,ULTRA_RARE,,350,1,2,,Funko GOLD,Funko,38.95,2025-05-26,6000,2025-11-12
 f413be9f-1152-4047-b346-798b279e9170,0a1a5a47-76d5-4f88-85ab-6222ef2c18f3,My Toy - Honey Bunny,collectible,ULTRA_RARE,FE,350,21,3,,Tobey,Tobey Studio,8.99,2025-04-12,300,2026-01-20
 28ed3953-b326-4d02-aa27-d472e939f213,622e2e19-f52f-4e4c-b23c-47e65037e6e4,One Above All,collectible,SECRET_RARE,FA,350,11,1,,Marvel Mightys,Marvel,15,2026-11-16,550,2026-06-10
@@ -4345,7 +4345,7 @@ aa7e97cd-8314-43ea-87ac-d0eda01978f2,fc2bb591-86ab-44b0-bad2-c78c7d912080,Avenge
 23450fdd-9bf9-41c6-8e35-0cca5c5794c0,fbc2bd8a-8c14-4112-9897-b8fa6e523571,Avengers Vs X-Men Vol. 1 #8 (2012),comic,UNCOMMON,8,1000,100,0,,Avengers Vs X-Men Vol. 1,Marvel,2.99,2026-08-26,7.65,2026-10-13
 a67a94d7-5e87-4db5-9889-a4fa8ba0f515,fbc2bd8a-8c14-4112-9897-b8fa6e523571,Avengers Vs X-Men Vol. 1 #8 (2012),comic,COMMON,8,1000,100,5,,Avengers Vs X-Men Vol. 1,Marvel,2,2026-09-15,7.65,2026-10-05
 c5145581-02c9-4e96-97db-afb8957de953,b1c1a55d-aa54-499d-887c-9ed84eaa9975,Avengers vs. X-Men #10 (2012),comic,SECRET_RARE,10,1000,100,0,CC,Avengers vs. X-Men,Marvel,6.99,2026-04-26,520,2026-05-08
-e912c252-5788-482f-a22b-c6e39e34cf99,b1c1a55d-aa54-499d-887c-9ed84eaa9975,Avengers vs. X-Men #10 (2012),comic,ULTRA_RARE,10,1000,100,0,CC,Avengers vs. X-Men,Marvel,6.99,2026-10-16,50,2026-06-13
+e912c252-5788-482f-a22b-c6e39e34cf99,b1c1a55d-aa54-499d-887c-9ed84eaa9975,Avengers Vs X-Men Vol. 1 #10 (2012),comic,ULTRA_RARE,10,1000,100,0,CC,Avengers Vs X-Men Vol. 1,Marvel,6.99,2026-10-16,50,2026-06-13
 33f2520a-1ab3-4c83-8306-d73bd4d9b9ca,b1c1a55d-aa54-499d-887c-9ed84eaa9975,Avengers vs. X-Men #10 (2012),comic,RARE,10,1000,100,0,CC,Avengers vs. X-Men,Marvel,3.3,2026-05-09,15,2026-05-05
 f2816dc3-a3c0-4602-9cf3-aeb62752e374,b1c1a55d-aa54-499d-887c-9ed84eaa9975,Avengers Vs X-Men Vol. 1 #10 (2012),comic,UNCOMMON,10,1000,100,0,CC,Avengers Vs X-Men Vol. 1,Marvel,1.49,2026-04-08,65,2026-04-21
 69c8a72c-c56f-4a54-99a0-3689d13f7be4,b1c1a55d-aa54-499d-887c-9ed84eaa9975,Avengers Vs X-Men Vol. 1 #10 (2012),comic,COMMON,10,1000,100,0,CC,Avengers Vs X-Men Vol. 1,Marvel,1.25,2026-04-09,16.99,2026-04-11
@@ -8540,7 +8540,7 @@ a67d9dd1-b17d-4a8d-b0ed-d30dc128be62,26026e6c-9fd9-41dc-a5b8-b3ed55f42066,Iron M
 389e5ae1-3a3d-4da6-adcd-e8b40eb036ac,26026e6c-9fd9-41dc-a5b8-b3ed55f42066,Iron Man Vol. 7 #3 (2026),comic,UNCOMMON,3,1000,11,0,,Iron Man Vol. 7,Marvel,2.98,2026-05-18,7.98,2026-03-25
 6b61ece7-16b1-458f-9795-b1b1deed2d7b,26026e6c-9fd9-41dc-a5b8-b3ed55f42066,Iron Man Vol. 7 #3 (2026),comic,COMMON,3,1000,11,0,,Iron Man Vol. 7,Marvel,2.99,2026-05-18,7.98,2026-03-25
 4f046b13-3577-46dd-927f-a18cd1326373,59996d9e-0884-4ced-9316-9a8a7944fcc0,Iron Man Vol. 7 #4 (2026),comic,SECRET_RARE,4,1000,11,0,,Iron Man Vol. 7,Marvel,7.98,2026-05-20,7.98,2026-04-08
-8302d1ee-45db-43e0-bc83-e09b77409ba6,59996d9e-0884-4ced-9316-9a8a7944fcc0,Iron Man Vol. 7 #4 (2026),comic,ULTRA_RARE,4,1000,11,1,,Iron Man Vol. 7,Marvel,5.67,2026-06-07,35,2026-04-11
+8302d1ee-45db-43e0-bc83-e09b77409ba6,59996d9e-0884-4ced-9316-9a8a7944fcc0,Iron Man Vol. 6 #4 (2026),comic,ULTRA_RARE,4,1000,11,1,,Iron Man Vol. 6,Marvel,5.67,2026-06-07,35,2026-04-11
 6d772d3d-1652-4b8f-8d88-064dd92a74bf,59996d9e-0884-4ced-9316-9a8a7944fcc0,Iron Man Vol. 6 #4 (2026),comic,RARE,4,1000,11,0,,Iron Man Vol. 6,Marvel,2.88,2026-05-19,15,2026-11-13
 c54f4f1f-e468-4d7e-a3de-b63471facfdf,59996d9e-0884-4ced-9316-9a8a7944fcc0,Iron Man Vol. 6 #4 (2026),comic,UNCOMMON,4,1000,11,2,,Iron Man Vol. 6,Marvel,1.69,2026-04-29,30,2026-04-08
 782dae9e-efa6-4042-aaae-8be6bf426557,59996d9e-0884-4ced-9316-9a8a7944fcc0,Iron Man Vol. 6 #4 (2026),comic,COMMON,4,1000,11,2,,Iron Man Vol. 6,Marvel,1,2026-06-03,7.98,2026-04-08
@@ -9307,7 +9307,7 @@ dc7d9fee-c9ec-43ad-a754-67fa0fb3f825,83e61047-ec13-4ad4-b060-e9e0a97c06c0,Madbal
 f2661c96-17f5-4216-b101-1f89e568b882,a059e8ca-e93d-498d-972f-59c1df76a882,Magik #1 (2025),comic,UNCOMMON,1,1000,11,0,,Magik,Marvel,2,2025-10-22,99999999,2026-01-05
 9d888d0b-8cec-42fd-a65a-3c9f54c95593,a059e8ca-e93d-498d-972f-59c1df76a882,Magik Vol. 1 #1 (2025),comic,RARE,1,1000,11,0,,Magik Vol. 1,Marvel,6.5,2026-04-09,29.99,2025-09-04
 9819ff8f-e7b3-4ed8-a3a5-2f6664dc57c3,a059e8ca-e93d-498d-972f-59c1df76a882,Magik Vol. 1 #1 (2025),comic,SECRET_RARE,1,1000,11,0,,Magik Vol. 1,Marvel,7.98,2026-05-16,3000,2025-09-15
-1af321bf-7fba-46ec-9153-b247e482d0b8,a059e8ca-e93d-498d-972f-59c1df76a882,Magik #1 (2025),comic,ULTRA_RARE,1,1000,11,1,,Magik,Marvel,11,2025-01-16,2000,2025-10-09
+1af321bf-7fba-46ec-9153-b247e482d0b8,a059e8ca-e93d-498d-972f-59c1df76a882,Magik Vol. 1 #1 (2025),comic,ULTRA_RARE,1,1000,11,1,,Magik Vol. 1,Marvel,11,2025-01-16,2000,2025-10-09
 09e0401b-c8f9-4519-8926-e1eb1c5263b8,a059e8ca-e93d-498d-972f-59c1df76a882,Magik #1 (2025),comic,COMMON,1,1000,11,0,,Magik,Marvel,2.89,2026-10-17,20,2025-09-21
 b247f776-af54-4c47-bf2d-26add269c869,9b2bf5e6-8cff-4763-b32d-799e45ae9517,Magik #10 (2025),comic,SECRET_RARE,10,1000,11,0,,Magik,Marvel,6.98,2025-09-17,6.98,2025-09-17
 47345ed1-ffe0-401a-b653-dfe1970b574e,9b2bf5e6-8cff-4763-b32d-799e45ae9517,Magik #10 (2025),comic,ULTRA_RARE,10,1000,11,0,,Magik,Marvel,6.98,2026-09-28,6.98,2025-09-17
@@ -9320,7 +9320,7 @@ a8c235b1-49e5-4cb7-a6bf-4765857a1bbd,111ede9d-43a0-4f5a-b2ed-ae1486b6b08c,Magik 
 67d35527-03f2-4b08-9af5-712e0e94ee03,111ede9d-43a0-4f5a-b2ed-ae1486b6b08c,Magik #3 (2025),comic,RARE,3,1000,11,0,,Magik,Marvel,2.5,2025-08-10,15,2025-03-19
 f113586a-e6a7-4d4e-8dcc-689ecd5fe3f6,34194d68-4833-4b93-836b-bd23fab28a31,Magik #4 (2025),comic,SECRET_RARE,4,1000,11,0,,Magik,Marvel,6.98,2025-08-12,1000,2025-09-27
 0f478a86-4966-4f45-9765-63e7754bda06,34194d68-4833-4b93-836b-bd23fab28a31,Magik Vol. 1 #4 (2025),comic,RARE,4,1000,11,1,,Magik Vol. 1,Marvel,2.75,2025-05-09,20,2025-04-23
-b947a0f2-c85c-4207-93dd-065963797b01,34194d68-4833-4b93-836b-bd23fab28a31,Magik #4 (2025),comic,COMMON,4,1000,11,1,,Magik,Marvel,1.45,2025-11-18,99999999999,2026-01-05
+b947a0f2-c85c-4207-93dd-065963797b01,34194d68-4833-4b93-836b-bd23fab28a31,Magik Vol. 1 #4 (2025),comic,COMMON,4,1000,11,1,,Magik Vol. 1,Marvel,1.45,2025-11-18,99999999999,2026-01-05
 6a769d5c-ebce-4fbb-9b53-9c9e0d2eb522,32b4dc3a-62a0-435e-adfd-481b0ce0e16a,Magik #5 (2025),comic,SECRET_RARE,5,1000,11,0,,Magik,Marvel,80,2025-06-17,250,2025-05-28
 53aa3ace-c5f5-4290-8b4d-d6c1191cab9e,32b4dc3a-62a0-435e-adfd-481b0ce0e16a,Magik #5 (2025),comic,ULTRA_RARE,5,1000,11,0,,Magik,Marvel,6.98,2025-05-28,6.98,2025-05-28
 5162a5d1-a73e-44b1-b7f6-efa5d96ec97e,32b4dc3a-62a0-435e-adfd-481b0ce0e16a,Magik #5 (2025),comic,RARE,5,1000,11,0,,Magik,Marvel,4,2025-08-29,61,2025-05-30
@@ -20279,8 +20279,8 @@ f4c9b9a5-1242-41c5-bff2-42da409ee8fa,faede752-7628-49da-8587-e7f4d09fead2,The Am
 4bfc9b20-3f23-46bc-a389-b2c17badb1c4,faede752-7628-49da-8587-e7f4d09fead2,The Amazing Spider-Man Vol. 2 #700 (1998),comic,UNCOMMON,700,7500,176,0,CCC,The Amazing Spider-Man Vol. 2,Marvel,1,2024-12-07,100,2025-03-18
 cc99b980-61b5-41e2-8efe-5e1ac0be0e67,faede752-7628-49da-8587-e7f4d09fead2,The Amazing Spider-Man Vol. 2 #700 (1998),comic,COMMON,700,7500,176,14,CCC,The Amazing Spider-Man Vol. 2,Marvel,1,2025-02-10,97.5,2025-07-26
 5adda24f-b086-425a-8881-1c8487ab04ca,f4298cae-0fc7-4597-b62a-410bb886e5d0,Avengers Vol. 6 #1 (2012),comic,SECRET_RARE,1,7500,176,1,CCC,Avengers Vol. 6,Marvel,6.99,2026-05-11,5244,2026-06-13
-a6e9892d-7af9-4f50-b0b6-9aa140b4d77f,f4298cae-0fc7-4597-b62a-410bb886e5d0,Avengers Vol. 6 #1 (2012),comic,ULTRA_RARE,1,7500,176,0,CCC,Avengers Vol. 6,Marvel,6,2025-10-19,900,2025-08-21
-8a2f4c76-129d-4576-85ee-940217d45d52,f4298cae-0fc7-4597-b62a-410bb886e5d0,Avengers Vol. 6 #1 (2012),comic,RARE,1,7500,176,0,CCC,Avengers Vol. 6,Marvel,4,2025-09-27,399,2025-11-10
+a6e9892d-7af9-4f50-b0b6-9aa140b4d77f,f4298cae-0fc7-4597-b62a-410bb886e5d0,The Avengers Vol. 6 #1 (2012),comic,ULTRA_RARE,1,7500,176,0,CCC,The Avengers Vol. 6,Marvel,6,2025-10-19,900,2025-08-21
+8a2f4c76-129d-4576-85ee-940217d45d52,f4298cae-0fc7-4597-b62a-410bb886e5d0,The Avengers Vol. 6 #1 (2012),comic,RARE,1,7500,176,0,CCC,The Avengers Vol. 6,Marvel,4,2025-09-27,399,2025-11-10
 c97f6f68-3cdb-40dc-8e77-0b597d8007cf,f4298cae-0fc7-4597-b62a-410bb886e5d0,The Avengers Vol. 6 #1 (2012),comic,UNCOMMON,1,7500,176,6,CCC,The Avengers Vol. 6,Marvel,1,2025-09-11,16,2026-01-12
 9c98e8cf-d8dd-45d1-9eca-97939921f2f5,f4298cae-0fc7-4597-b62a-410bb886e5d0,The Avengers Vol. 6 #1 (2012),comic,COMMON,1,7500,176,0,CCC,The Avengers Vol. 6,Marvel,1,2025-11-13,12.34,2026-02-17
 ae0d37a8-6c59-4fff-b992-b4e0d4a86fb1,3b38711c-26af-48c4-8f9e-5ed88f6bba95,The Avengers Vol. 1 #257 (1963),comic,SECRET_RARE,257,7500,176,0,B,The Avengers Vol. 1,Marvel,6.99,2026-05-30,5000,2026-10-15
