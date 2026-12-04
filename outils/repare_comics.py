@@ -44,7 +44,11 @@ def main():
         if tok: p["pageToken"] = tok
         r = sess.get(f"https://www.googleapis.com/drive/v3/files/{sid}/revisions", params=p, timeout=120)
         if r.status_code != 200:
-            sys.exit(f"ERREUR Drive {r.status_code} : {r.text[:600]}")
+            try:
+                e = r.json().get("error", {}); raisons = [x.get("reason") for x in e.get("errors", [])] + [d.get("reason") for d in e.get("details", []) if isinstance(d, dict)]
+            except Exception:
+                e, raisons = {}, []
+            sys.exit(f"ERREUR Drive {r.status_code} : status={e.get('status')} raisons={raisons}")
         j = r.json()
         revs += j.get("revisions", []); tok = j.get("nextPageToken")
         if not tok: break
