@@ -43,7 +43,9 @@ def main():
         p = {"fields": "nextPageToken,revisions(id,modifiedTime,exportLinks)", "pageSize": 1000}
         if tok: p["pageToken"] = tok
         r = sess.get(f"https://www.googleapis.com/drive/v3/files/{sid}/revisions", params=p, timeout=120)
-        r.raise_for_status(); j = r.json()
+        if r.status_code != 200:
+            sys.exit(f"ERREUR Drive {r.status_code} : {r.text[:600]}")
+        j = r.json()
         revs += j.get("revisions", []); tok = j.get("nextPageToken")
         if not tok: break
     print(f"Versions du Sheet : {len(revs)} (de {revs[0]['modifiedTime']} a {revs[-1]['modifiedTime']})")
