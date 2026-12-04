@@ -1,0 +1,40 @@
+# ⚠️ DEPOT : Leonessa2/scrapeur-veve · CHEMIN : .github/workflows/repare-comics.yml (04/12/2026)
+# 🩹 Reparation unique de l'onglet 🟢C-COMICS (incident du 03/12). A la main seulement.
+# Par defaut SIMULATION (rien ecrit). APPLIQUER = oui pour ecrire (go de Preda).
+name: Reparer C-COMICS (une fois)
+
+on:
+  workflow_dispatch:
+    inputs:
+      appliquer:
+        description: "Ecrire dans le Sheet (oui/non)"
+        required: false
+        default: "non"
+      avant:
+        description: "Prendre la derniere version du Sheet AVANT cette heure (UTC)"
+        required: false
+        default: "2026-12-03T00:20:00Z"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veve-daily          # jamais en meme temps que le daily
+  cancel-in-progress: false
+
+jobs:
+  repare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      SHEET_ID: ${{ secrets.SHEET_ID }}
+      APPLIQUER: ${{ github.event.inputs.appliquer || 'non' }}
+      AVANT: ${{ github.event.inputs.avant || '2026-12-03T00:20:00Z' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install gspread google-auth requests openpyxl
+      - run: python outils/repare_comics.py
