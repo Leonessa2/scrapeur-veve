@@ -10,6 +10,10 @@ on:
         description: "Ecrire dans le Sheet (oui/non)"
         required: false
         default: "non"
+      compter:
+        description: "Seulement compter les fiches des onglets (oui/non)"
+        required: false
+        default: "non"
       avant:
         description: "Prendre la derniere version du Sheet AVANT cette heure (UTC)"
         required: false
@@ -31,6 +35,7 @@ jobs:
       SHEET_ID: ${{ secrets.SHEET_ID }}
       APPLIQUER: ${{ github.event.inputs.appliquer || 'non' }}
       AVANT: ${{ github.event.inputs.avant || '2026-12-03T00:20:00Z' }}
+      COMPTER: ${{ github.event.inputs.compter || 'non' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
