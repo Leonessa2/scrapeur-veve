@@ -48,6 +48,9 @@ jobs:
   # passage de CE workflow a deja reussi aujourd'hui (jour de Paris), le passage
   # suivant s'arrete ici, en vert, sans rien ecrire. Lecture impossible -> on
   # travaille. Lancement a la main pour refaire : champ « forcer » = true.
+  # ⛔ 04/12 (incident C-COMICS) : un passage PLANIFIE (cron GitHub) s'arrete aussi
+  # si un passage a reussi dans les 24 dernieres heures : le cron tardif de la
+  # veille (ex. daily du 02/12 parti le 03/12 a 1 h 20) ne passe plus la porte.
   porte:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -61,6 +64,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           FORCER: ${{ github.event.inputs.forcer || 'false' }}
+          EVENEMENT: ${{ github.event_name }}
           FICHIER: catalogue-export.yml
         run: |
           set -u
@@ -68,7 +72,7 @@ jobs:
           if [ "$FORCER" = "true" ]; then
             echo "Lancement force : la porte laisse passer."
           else
-            depuis=$(python3 -c "from datetime import datetime;from zoneinfo import ZoneInfo as Z;d=datetime.now(Z('Europe/Paris')).replace(hour=0,minute=0,second=0,microsecond=0);print(d.astimezone(Z('UTC')).strftime('%Y-%m-%dT%H:%M:%SZ'))")
+            depuis=$(python3 -c "from datetime import datetime;from zoneinfo import ZoneInfo as Z;import os;from datetime import timedelta as T;n=datetime.now(Z('Europe/Paris'));d=n.replace(hour=0,minute=0,second=0,microsecond=0);d=min(d,n-T(hours=24)) if os.environ.get('EVENEMENT')=='schedule' else d;print(d.astimezone(Z('UTC')).strftime('%Y-%m-%dT%H:%M:%SZ'))")
             if n=$(gh api -X GET "repos/${GITHUB_REPOSITORY}/actions/workflows/${FICHIER}/runs" -f status=success -f "created=>=${depuis}" -f per_page=100 --jq "[.workflow_runs[] | select(.id != ${GITHUB_RUN_ID})] | length"); then
               if [ "${n:-0}" -gt 0 ]; then
                 go=false
