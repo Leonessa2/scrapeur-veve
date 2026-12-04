@@ -602,11 +602,16 @@ def sync_catalogue(products: List[Dict[str, Any]], spreadsheet_id: str,
     sh = gc.open_by_key(spreadsheet_id)
 
     existing_by_id: Dict[str, Dict[str, Any]] = {}
+    # 🛡️ 04/12/2026 : combien de fiches chaque onglet avait AU DEPART (garde-fou
+    # anti-vidage plus bas).
+    n_avant: Dict[str, int] = {}
     for ws in _catalogue_worksheets(sh):
         if ws.row_count <= 1:
             continue
         for row in _lire_lignes(ws):
             rid = str(row.get(KEY_COLUMN, "")).strip()
+            if rid:
+                n_avant[ws.title] = n_avant.get(ws.title, 0) + 1
             if rid and rid not in existing_by_id:
                 existing_by_id[rid] = dict(row)
 
@@ -669,8 +674,34 @@ def sync_catalogue(products: List[Dict[str, Any]], spreadsheet_id: str,
             if _is_upcoming(rec, now_dt):
                 upcoming.append(i + 1)
         n_upcoming += len(upcoming)
-        ws.clear()
+        # 🛡️🛡️ INCIDENT DU 03/12/2026 : `ws.clear()` PUIS `ws.update()`. Le clear
+        # est passe, l'update a echoue (APIError 409) -> 🟢C-COMICS VIDE (18 495
+        # fiches -> 0). Le daily suivant a relu un onglet vide et n'y a remis que
+        # les 141 fiches du tracker du jour : « rows are never deleted » ne tient
+        # que si l'onglet relu est complet.
+        # 1) GARDE-FOU : on n'ecrit JAMAIS un onglet du catalogue qui retrecit
+        #    (moins de 95 % des fiches lues au depart) ni sous un plancher absolu
+        #    (catalogue connu : ~18 500 comics, ~3 000 collectibles). Refus =
+        #    erreur visible, l'onglet garde ce qu'il a, le catalogue-export garde
+        #    sa release (son propre garde-fou de 15 000 sonne).
+        plancher = int(os.environ.get(
+            "CATALOGUE_MIN_COMICS" if tab_name == COMICS_TAB else "CATALOGUE_MIN_COLLECTIBLES",
+            "15000" if tab_name == COMICS_TAB else "2500"))
+        avant = n_avant.get(tab_name, 0)
+        if len(recs) < plancher or (avant and len(recs) < 0.95 * avant):
+            print(f"::error::{tab_name} : {len(recs)} fiches a ecrire (lues au depart : "
+                  f"{avant}, plancher : {plancher}) — ECRITURE REFUSEE, l'onglet garde "
+                  f"son contenu. Onglet abime ? Voir outils/repare_comics.py.", flush=True)
+            continue
+        # 2) ECRITURE SANS EFFACEMENT PREALABLE : on agrandit si besoin, on ecrit
+        #    par-dessus, PUIS on vide seulement les lignes en trop. Un echec en
+        #    route laisse l'ancien contenu (au pire melange), jamais un onglet vide.
+        if ws.row_count < len(grid):
+            ws.resize(rows=len(grid))
         ws.update(range_name="A1", values=grid, value_input_option="RAW")
+        if ws.row_count > len(grid):
+            ws.batch_clear([f"A{len(grid) + 1}:"
+                            f"{gspread.utils.rowcol_to_a1(ws.row_count, max(ws.col_count, len(cols)))}"])
         try:
             ws.freeze(rows=1)
         except Exception:
