@@ -37,52 +37,32 @@ def main():
                 "https://www.googleapis.com/auth/drive.readonly"])
     sess = AuthorizedSession(creds)
 
-    # 1) versions du Sheet
-    revs, tok = [], None
-    while True:
-        p = {"fields": "nextPageToken,revisions(id,modifiedTime,exportLinks)", "pageSize": 1000}
-        if tok: p["pageToken"] = tok
-        r = sess.get(f"https://www.googleapis.com/drive/v3/files/{sid}/revisions", params=p, timeout=120)
-        if r.status_code != 200:
-            try:
-                e = r.json().get("error", {}); raisons = [x.get("reason") for x in e.get("errors", [])] + [d.get("reason") for d in e.get("details", []) if isinstance(d, dict)]
-            except Exception:
-                e, raisons = {}, []
-            sys.exit(f"ERREUR Drive {r.status_code} : status={e.get('status')} raisons={raisons}")
-        j = r.json()
-        revs += j.get("revisions", []); tok = j.get("nextPageToken")
-        if not tok: break
-    print(f"Versions du Sheet : {len(revs)} (de {revs[0]['modifiedTime']} a {revs[-1]['modifiedTime']})")
-    avant_l = [v for v in revs if v["modifiedTime"] < avant]
-    if not avant_l:
-        sys.exit("ERREUR : aucune version avant " + avant)
-    rev = avant_l[-1]
-    for v in revs:
-        if v["modifiedTime"] >= avant_l[max(0, len(avant_l)-3)]["modifiedTime"] and v["modifiedTime"] <= "2026-12-03T03:00:00Z":
-            print("   version", v["id"], v["modifiedTime"], "<- prise" if v is rev else "")
-    url = (rev.get("exportLinks") or {}).get(XLSX)
-    if not url:
-        sys.exit("ERREUR : pas de lien d'export xlsx pour cette version")
-    r = sess.get(url, timeout=600); r.raise_for_status()
-    print(f"Export xlsx de la version {rev['id']} ({rev['modifiedTime']}) : {len(r.content)/1e6:.1f} Mo")
-    wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
-    if TAB not in wb.sheetnames:
-        sys.exit(f"ERREUR : onglet {TAB} absent de la version")
-    it = wb[TAB].iter_rows(values_only=True)
-    h_rev = [("" if c is None else str(c)) for c in next(it)]
-    def norm(v):
-        if v is None: return ""
-        if isinstance(v, float) and v.is_integer(): return int(v)
-        if hasattr(v, "isoformat"): return v.isoformat()
-        return v
+    # 1) SOURCE : une COPIE du Sheet faite par Preda depuis l'historique des
+    #    versions (l'API Drive ne rend que les versions recentes). Retrouvee par
+    #    son NOM (aucun identifiant dans le chat) parmi les fichiers partages
+    #    avec la cle.
+    nom = os.environ.get("COPIE_NOM", "Sauvegarde C-COMICS 02-12").strip()
+    q = "name = '" + nom.replace("'", "\\'") + "' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false"
+    r = sess.get("https://www.googleapis.com/drive/v3/files", params={"q": q, "fields": "files(id,name,createdTime,modifiedTime)", "includeItemsFromAllDrives": "true", "supportsAllDrives": "true"}, timeout=120)
+    if r.status_code != 200:
+        sys.exit(f"ERREUR Drive {r.status_code}")
+    fichiers = r.json().get("files", [])
+    print(f"Copies trouvees au nom « {nom} » : {len(fichiers)}")
+    if len(fichiers) != 1:
+        sys.exit("ERREUR : il faut exactement UNE copie a ce nom, partagee avec la cle.")
+    gc = gspread.authorize(creds)
+    src = gc.open_by_key(fichiers[0]["id"])
+    print(f"Copie creee le {fichiers[0]['createdTime']}")
+    vals_rev = src.worksheet(TAB).get_all_values(value_render_option="UNFORMATTED_VALUE")
+    h_rev = [str(c) for c in vals_rev[0]]
     rows_rev = []
-    for row in it:
-        d = {h_rev[i]: norm(v) for i, v in enumerate(row) if i < len(h_rev) and h_rev[i]}
+    for row in vals_rev[1:]:
+        d = {h_rev[i]: row[i] for i in range(min(len(row), len(h_rev))) if h_rev[i]}
         if str(d.get(CLE, "")).strip(): rows_rev.append(d)
-    print(f"Version : {len(rows_rev)} fiches, {len(h_rev)} colonnes")
+    print(f"Copie : {len(rows_rev)} fiches, {len(h_rev)} colonnes")
 
     # 2) onglet actuel
-    gc = gspread.authorize(creds); sh = gc.open_by_key(sid); ws = sh.worksheet(TAB)
+    sh = gc.open_by_key(sid); ws = sh.worksheet(TAB)
     vals = ws.get_all_values(value_render_option="UNFORMATTED_VALUE")
     h_cur = [str(c) for c in vals[0]]
     rows_cur = [dict(zip(h_cur, r)) for r in vals[1:] if r and str(dict(zip(h_cur, r)).get(CLE, "")).strip()]
