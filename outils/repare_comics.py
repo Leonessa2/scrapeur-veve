@@ -37,6 +37,12 @@ def main():
                 "https://www.googleapis.com/auth/drive.readonly"])
     sess = AuthorizedSession(creds)
 
+    if os.environ.get("COMPTER", "") == "oui":
+        g = gspread.authorize(creds).open_by_key(sid)
+        for t in (TAB, "🔵C-COLLECTIBLE"):
+            v = g.worksheet(t).col_values(1)
+            print(f"COMPTE {t} : {len([x for x in v[1:] if str(x).strip()])} fiches (lignes de la grille : {g.worksheet(t).row_count})")
+        return
     # 1) SOURCE : une COPIE du Sheet faite par Preda depuis l'historique des
     #    versions (l'API Drive ne rend que les versions recentes). Retrouvee par
     #    son NOM (aucun identifiant dans le chat) parmi les fichiers partages
