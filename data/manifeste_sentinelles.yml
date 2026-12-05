@@ -526,12 +526,14 @@ workflows:
 - depot: scrapeur-veve
   fichier: discord.yml
   nom: Hub Discord
-  cadence: 45 7 * * *
+  # ⏸️ 30/11/2026 : DESACTIVE A LA MAIN (bascule du Hub dans le bot, projet Bot).
+  #    Plus surveille par l'age du run ; le Lot S le signale « desactive a la main ».
+  cadence: manuel
   ecrit:
   - sheet
   - discord
   alerte_echec: non
-  fenetre_h: 36
+  fenetre_h: null
   critique: false
   source_fenetre: propose-2026-08-07
   source_critique: preda-2026-08-07
