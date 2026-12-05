@@ -92,6 +92,11 @@ EXEMPTES = {
         "Sonde lancee A LA MAIN, regardee en direct par celui qui la lance ; "
         "elle ne publie rien. Son echec ne laisse rien de perime derriere lui.",
     ),
+    "repare-comics.yml": (
+        False,
+        "Reparation UNIQUE de 🟢C-COMICS (incident du 03/12/2026), lancee A LA "
+        "MAIN et regardee en direct ; simulation par defaut.",
+    ),
     "alerte-tech-ping.yml": (
         False,
         "C'est le TESTEUR du webhook : il echoue expres quand le secret manque. "
