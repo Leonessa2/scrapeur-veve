@@ -861,13 +861,15 @@ workflows:
 - depot: veve-sites
   fichier: vevewiki-editorial.yml
   nom: Récolte éditoriale + déploiement (tous les sites)
-  cadence: 37 9 * * *
+  # ⏸️ 05/12/2026 : Recolte editoriale EN PAUSE voulue (decision du relecteur,
+  #    carte section veveprice). Plus surveillee par l'age du run.
+  cadence: manuel
   ecrit:
   - git:matrix.site
   - git:}}.json'
   - discord
   alerte_echec: oui
-  fenetre_h: 36
+  fenetre_h: null
   critique: false
   source_fenetre: propose-2026-08-07
   source_critique: preda-2026-08-07
