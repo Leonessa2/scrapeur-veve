@@ -86,7 +86,17 @@ except Exception:
                        "0xdb721de5f825fcb3d2dbe3a4778e34e43ae7c095",
                        "0xc4817870a6a75704985be4f9933643a27739afc1"}
 
-SYSTEM = {ZERO, MARKET_ESCROW, BURN_SINK, ""} | DISTRIB_WALLETS
+# Source systeme du RE-MINT de migration (28/01) : liste HISTORIQUE, inchangee.
+SYSTEME_REMINT = {ZERO, MARKET_ESCROW, BURN_SINK, ""} | DISTRIB_WALLETS
+# 17/12/2026 (go de Preda, CONTRAT inchange) : les comptes VeVe et editeurs de
+# la liste officielle Collect Explorer (data/comptes_veve.csv) ne sont jamais
+# des collectionneurs : ni detenteurs, ni profils, ni actifs.
+try:
+    from scraper.comptes_veve import charger as _charger_comptes
+    COMPTES_VEVE = _charger_comptes()
+except Exception:
+    COMPTES_VEVE = set()
+SYSTEM = SYSTEME_REMINT | COMPTES_VEVE
 BURN_TO = {ZERO, BURN_SINK}
 
 # 13/07 : l'onglet visible 🐋A-WHALES est SUPPRIME. Le classement part dans
@@ -549,7 +559,7 @@ def replay(folder: str, imx_folder: str = ""):
                 day = sys.intern((r.get("date_pt") or "").strip())
                 # le re-mint de MASSE de la migration (jour de migration, source
                 # systeme) n'est pas de l'activite utilisateur : on ne le date pas.
-                if not (day == MIGRATION_DAY and frm in SYSTEM):
+                if not (day == MIGRATION_DAY and frm in SYSTEME_REMINT):
                     _voir(frm, day)
                     _voir(to, day)
                 seq[(sys.intern(uid), sys.intern(ed))].append(
@@ -647,7 +657,7 @@ def replay(folder: str, imx_folder: str = ""):
             # Le re-mint de migration (28/01, source systeme) n'est PAS compte
             # comme last_active ni comme semaine active (last_seen fait foi).
             wk = _week_key(day)
-            remint = (day == MIGRATION_DAY and frm in SYSTEM)
+            remint = (day == MIGRATION_DAY and frm in SYSTEME_REMINT)
             for w in (frm, to):
                 if w and w not in SYSTEM:
                     p = P(w)

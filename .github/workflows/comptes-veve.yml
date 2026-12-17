@@ -1,0 +1,62 @@
+# Comptes VeVe (liste officielle Collect Explorer) — HEBDO
+#
+# Lit https://explorer.collect.app/assets/js/accounts.js et tient a jour
+# data/comptes_veve.csv : les comptes de VeVe, des editeurs et le compte de
+# burn, a ne JAMAIS compter comme collectionneurs (ledger.py ici ;
+# analytics_derived.py et ledger_derived.py dans jetonveve le relisent).
+# Decision de Preda du 17/12/2026 : exclusion en interne, CONTRAT inchange.
+#
+# Vert  = liste inchangee.
+# Rouge = liste CHANGEE (le fichier est committe quand meme, le filet previent :
+#         lire les « ::warning:: » du journal) OU site illisible (rien ecrit).
+# Independant de tous les autres collecteurs : sa panne ne bloque rien, les
+# lecteurs gardent la derniere liste (et au pire la liste integree du 17/12).
+
+name: "Comptes VeVe (liste officielle, HEBDO)"
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"   # lundi 05:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: comptes-veve
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  comptes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Lire la liste des comptes VeVe
+        id: lire
+        run: |
+          set +e
+          python -m scraper.comptes_veve
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Enregistrer data/comptes_veve.csv
+        if: steps.lire.outputs.code == '0' || steps.lire.outputs.code == '3'
+        run: |
+          git config user.name "veve-daily-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/comptes_veve.csv
+          git diff --cached --quiet && { echo "Fichier inchange."; exit 0; }
+          git commit -m "comptes_veve: liste mise a jour"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((i * 5))
+          done
+          echo "⛔ comptes_veve.csv NON pousse apres 3 essais." >&2
+          exit 1
+      - name: Prevenir si la liste a change ou n'a pas pu etre lue
+        if: steps.lire.outputs.code != '0'
+        run: |
+          echo "::error::Comptes VeVe : code ${{ steps.lire.outputs.code }} (3 = liste changee, 1 = lecture impossible). Voir les avertissements plus haut."
+          exit 1

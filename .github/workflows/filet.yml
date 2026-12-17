@@ -136,6 +136,7 @@ on:
       - "Comic store prices (daily)"                                # comic-prices.yml
       - "VeVe daily sync (catalogue + chain + pseudos)"             # daily.yml
       - "Hub Discord"                                               # discord.yml
+      - "Comptes VeVe (liste officielle, HEBDO)"                    # comptes-veve.yml
       - "Compteurs d'editions VeVe (HEBDO)"                         # editions-weekly.yml
       - "Pont elements v2 (double en silence)"                      # elements-v2-silence.yml
       - "Pont elements v3 (catalogue depuis la chaine — moisson silence)"  # elements-v3-moisson.yml

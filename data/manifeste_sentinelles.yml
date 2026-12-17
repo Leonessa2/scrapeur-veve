@@ -542,6 +542,20 @@ workflows:
   preuve: run
   pourquoi_preuve: 'ne committe QUE s''il y a un diff : sans changement il ne laisse AUCUNE trace d''ecriture, et un sain passerait pour mort'
 - depot: scrapeur-veve
+  fichier: comptes-veve.yml
+  nom: Comptes VeVe (liste officielle, HEBDO)
+  cadence: 17 5 * * 1
+  ecrit:
+  - data/comptes_veve.csv
+  alerte_echec: non
+  fenetre_h: 216
+  critique: false
+  source_fenetre: propose-2026-12-17
+  source_critique: propose-2026-12-17
+  valide_critique: false
+  valide_fenetre: false
+  preuve: run
+- depot: scrapeur-veve
   fichier: editions-weekly.yml
   nom: Compteurs d'editions VeVe (HEBDO)
   cadence: 0 4 * * 0
