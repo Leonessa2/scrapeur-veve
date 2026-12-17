@@ -73,7 +73,11 @@ jobs:
             echo "Lancement force : la porte laisse passer."
           else
             depuis=$(python3 -c "from datetime import datetime;from zoneinfo import ZoneInfo as Z;import os;from datetime import timedelta as T;n=datetime.now(Z('Europe/Paris'));d=n.replace(hour=0,minute=0,second=0,microsecond=0);d=min(d,n-T(hours=24)) if os.environ.get('EVENEMENT')=='schedule' else d;print(d.astimezone(Z('UTC')).strftime('%Y-%m-%dT%H:%M:%SZ'))")
-            if n=$(gh api -X GET "repos/${GITHUB_REPOSITORY}/actions/workflows/${FICHIER}/runs" -f status=success -f "created=>=${depuis}" -f per_page=100 --jq "[.workflow_runs[] | select(.id != ${GITHUB_RUN_ID})] | length"); then
+            # ⛔ 17/12/2026 : un passage dont le travail a ete SAUTE par cette porte finit
+            # aussi « success ». Le compter bloquait le passage suivant (drops fige du
+            # 09/12 au 17/12, catalogue saute 4 jours). On ne compte donc que les
+            # passages ou un job AUTRE que « porte » a reellement reussi.
+            if n=$(set -o pipefail; gh api -X GET "repos/${GITHUB_REPOSITORY}/actions/workflows/${FICHIER}/runs" -f status=success -f "created=>=${depuis}" -f per_page=100 --jq ".workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | .id" | while read -r rid; do gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${rid}/jobs" --jq '[.jobs[] | select(.name != "porte" and .conclusion == "success")] | length' || exit 1; done | awk '$1 > 0 {k++} END {print k+0}'); then
               if [ "${n:-0}" -gt 0 ]; then
                 go=false
                 echo "✋ Deja reussi aujourd'hui (jour de Paris, depuis ${depuis} UTC) : ${n} passage(s). Rien a faire."
