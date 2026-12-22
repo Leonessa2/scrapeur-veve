@@ -1,10 +1,14 @@
-# CONTRAT — v5 (29/11/2026)
+# CONTRAT — v5.1 (22/12/2026)
 
 > Ce que le Scrapeur publie et comment le lire. **Fait foi pour tous les
 > projets du réseau VeVe.** Toute modification = nouvelle version, annoncée,
 > jamais en silence ; on ajoute des champs, on n'en retire pas sans prévenir.
 >
 > Journal :
+> - v5.1 (22/12/2026, go de Preda) : section 4 — un article neuf dont le texte
+>   ne correspond pas à son titre est retenu et relu, 7 jours au plus après sa
+>   parution. Mêmes colonnes. Le même jour, 4 lignes de `📝C-BLOG` qui
+>   portaient le texte d'une autre annonce ont reçu leur vrai texte.
 > - v5 (29/11/2026, accord de Preda, demande de VeVe France) : **trois
 >   fichiers ajoutés pour l'accueil des sites** (sections 6 à 8 ; classements
 >   avec au moins 5 ventes réelles sur 7 jours, colonnes `rarete` et
@@ -279,7 +283,9 @@ place : on peut en ajouter à la fin.
 
 **Autres garanties** : une ligne n'est **jamais effacée** (une panne de la
 source laisse l'onglet tel quel) ; un nouvel article de veve.me apparaît au
-plus tard au passage du lendemain.
+plus tard au passage du lendemain, **sauf** si son texte ne correspond pas à
+son titre et à son résumé, ou recopie mot pour mot un autre article : il est
+alors retenu et relu à chaque passage, 7 jours au plus après sa parution.
 
 **Contenu le 27/11/2026** : 1 617 articles (veve.me 1 133, Medium 471, ECOMI
 13). Aucun champ vide parmi `url`, `date`, `title`, `content`, `category`.
