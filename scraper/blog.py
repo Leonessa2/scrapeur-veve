@@ -342,6 +342,54 @@ def parse_article(html: str) -> Dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------------------
+# Le texte est-il bien celui de l'article ? (22/12/2026)
+# ---------------------------------------------------------------------------
+# Du 06 au 09/12/2026, veve.me a servi pour 4 articles neufs une page au bon
+# titre et au bon resume, mais au CORPS d'une vieille annonce (« Comic Bubbles
+# AR Quest »). Le texte n'etant lu qu'une fois, le faux restait pour toujours.
+# Parade : un article NEUF dont le texte ne parle pas de son propre titre /
+# resume, ou qui recopie mot pour mot un autre article, n'est pas enregistre ;
+# il est relu au passage suivant. Passe ATTENTE_MAX_JOURS on le prend quand
+# meme, avec un avertissement (vraie copie, article tout en images...).
+
+ATTENTE_MAX_JOURS = 7
+COHERENCE_MIN = 0.2
+_MOTS_VIDES = set("""veve about after also arrives article before book books collectible
+collectibles collection comic comics cover created digital drop drops editorial
+every from have here into latest make more only over piece release series their
+them these they this time update updates what when which will with your""".split())
+
+
+def _mots(texte: str) -> Set[str]:
+    return {m for m in re.findall(r"[^\W\d_]{4,}", str(texte or "").lower())
+            if m not in _MOTS_VIDES}
+
+
+def coherence(art: Dict[str, Any]) -> float:
+    """Part des mots du titre et du resume qu'on retrouve dans le texte (0 a 1).
+    1.0 s'il n'y a pas de quoi juger."""
+    cles = _mots(art.get("title")) | _mots(art.get("excerpt"))
+    if len(cles) < 3:
+        return 1.0
+    return len(cles & _mots(art.get(CONTENT_COL))) / len(cles)
+
+
+def _empreinte(texte: Any) -> str:
+    return " ".join(str(texte or "").split()).lower()
+
+
+def raison_suspecte(art: Dict[str, Any], textes_connus: Dict[str, str]) -> str:
+    """'' si le texte semble etre le bon. textes_connus : empreinte -> slug."""
+    jumeau = textes_connus.get(_empreinte(art.get(CONTENT_COL)))
+    if jumeau and jumeau != art.get(KEY):
+        return f"texte identique a celui de « {jumeau} »"
+    c = coherence(art)
+    if c < COHERENCE_MIN:
+        return f"le texte ne parle pas du titre ni du resume ({c:.0%} des mots)"
+    return ""
+
+
 def enrich_with_content(articles: List[Dict[str, Any]], skip_slugs: Set[str],
                         max_new: int = 0, checkpoint_every: int = 0,
                         on_checkpoint=None) -> int:

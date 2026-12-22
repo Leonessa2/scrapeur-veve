@@ -25,6 +25,13 @@ def main() -> int:
             print("[doublons]   " + " | ".join(str(r.get(k, ""))[:110] for k in (
                 "slug", "date", "first_seen", "last_seen", "title", "author",
                 "reading_time", "excerpt", "url")))
+    notes = sorted((blog.coherence(r), str(r.get("slug")), str(r.get("first_seen")),
+                    str(r.get("title"))[:70]) for r in lignes
+                   if "veve.me" in str(r.get("url")))
+    for seuil in (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4):
+        print(f"[coherence] sous {seuil:.2f} : {sum(n[0] < seuil for n in notes)} / {len(notes)}")
+    for n in notes[:45]:
+        print(f"[coherence] {n[0]:.2f} | {n[1]} | {n[2]} | {n[3]}")
     print("[doublons] --- lignes vues depuis le 01/12")
     for r in lignes:
         if str(r.get("first_seen", "")) >= "2026-12" and str(r.get("first_seen", ""))[:2] == "20":
