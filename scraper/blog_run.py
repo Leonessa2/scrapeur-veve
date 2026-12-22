@@ -66,15 +66,20 @@ def main() -> int:
         return 1
 
     if with_content:
-        skip = blog.slugs_with_content(sheet_id)
+        textes = blog.textes_existants(sheet_id)
+        skip = set(textes)
         checkpoint = int(os.environ.get("BLOG_CHECKPOINT", "150") or "0")
 
         def _save_checkpoint(arts):
-            blog.sync_blog(arts, sheet_id)
+            blog.sync_blog(blog.ecarter_suspects(arts, textes), sheet_id)
 
         blog.enrich_with_content(articles, skip_slugs=skip, max_new=max_new,
                                  checkpoint_every=checkpoint,
                                  on_checkpoint=_save_checkpoint)
+        articles = blog.ecarter_suspects(articles, textes)
+        if not articles:
+            print("Aucun article a enregistrer (tous en attente) — onglet intact.")
+            return 0
 
     result = blog.sync_blog(articles, sheet_id)
     result["duration"] = f"{time.time() - t0:.0f}s"

@@ -390,6 +390,37 @@ def raison_suspecte(art: Dict[str, Any], textes_connus: Dict[str, str]) -> str:
     return ""
 
 
+def ecarter_suspects(articles: List[Dict[str, Any]], textes: Dict[str, str],
+                     aujourd_hui: Optional[_dt.date] = None) -> List[Dict[str, Any]]:
+    """Retire les articles NEUFS au texte suspect (relus au passage suivant).
+
+    textes : slug -> texte deja dans l'onglet. Un article deja recupere n'est
+    jamais juge ici : CONTRAT.md, son texte ne bouge plus."""
+    aujourd_hui = aujourd_hui or _dt.datetime.now(_dt.timezone.utc).date()
+    connus = {_empreinte(t): sid for sid, t in textes.items() if _empreinte(t)}
+    gardes: List[Dict[str, Any]] = []
+    for art in articles:
+        sid = art.get(KEY)
+        if sid in textes or not str(art.get(CONTENT_COL) or "").strip():
+            gardes.append(art)
+            continue
+        raison = raison_suspecte(art, connus)
+        if raison:
+            try:
+                age = (aujourd_hui - _dt.date.fromisoformat(_date_iso(art.get("date")))).days
+            except ValueError:
+                age = 0
+            if age < ATTENTE_MAX_JOURS:
+                print(f"::warning::blog : {sid} pas enregistre, {raison} ; "
+                      f"relu au prochain passage", flush=True)
+                continue
+            print(f"::warning::blog : {sid} enregistre malgre un doute apres "
+                  f"{age} jours, {raison}", flush=True)
+        connus.setdefault(_empreinte(art[CONTENT_COL]), sid)
+        gardes.append(art)
+    return gardes
+
+
 def enrich_with_content(articles: List[Dict[str, Any]], skip_slugs: Set[str],
                         max_new: int = 0, checkpoint_every: int = 0,
                         on_checkpoint=None) -> int:
@@ -537,18 +568,20 @@ def _read_existing(ws) -> Dict[str, Dict[str, Any]]:
     return existing
 
 
-def slugs_with_content(spreadsheet_id: str) -> Set[str]:
-    """Slugs already carrying a non-empty content cell (skip re-fetching those)."""
+def textes_existants(spreadsheet_id: str) -> Dict[str, str]:
+    """slug -> texte, pour les lignes deja remplies (on ne les relit pas)."""
     try:
         _, ws = _open(spreadsheet_id)
     except Exception as e:
         print(f"    could not read existing blog tab: {e}", flush=True)
-        return set()
-    out: Set[str] = set()
-    for sid, rec in _read_existing(ws).items():
-        if str(rec.get(CONTENT_COL, "")).strip():
-            out.add(sid)
-    return out
+        return {}
+    return {sid: str(rec[CONTENT_COL]) for sid, rec in _read_existing(ws).items()
+            if str(rec.get(CONTENT_COL, "")).strip()}
+
+
+def slugs_with_content(spreadsheet_id: str) -> Set[str]:
+    """Slugs already carrying a non-empty content cell (skip re-fetching those)."""
+    return set(textes_existants(spreadsheet_id))
 
 
 def sync_blog(articles: List[Dict[str, Any]], spreadsheet_id: str) -> Dict[str, Any]:
