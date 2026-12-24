@@ -97,6 +97,11 @@ EXEMPTES = {
         "Reparation UNIQUE de 🟢C-COMICS (incident du 03/12/2026), lancee A LA "
         "MAIN et regardee en direct ; simulation par defaut.",
     ),
+    "repare-edition-type.yml": (
+        False,
+        "Reparation UNIQUE des types d'edition glisses (24/12/2026), lancee A LA "
+        "MAIN et regardee en direct ; simulation par defaut.",
+    ),
     "alerte-tech-ping.yml": (
         False,
         "C'est le TESTEUR du webhook : il echoue expres quand le secret manque. "

@@ -62,6 +62,7 @@ import requests
 # Google). Un backfill n'a pas besoin du Sheet : il produit son CSV, que le
 # repo principal ira lire. Sans sheets, on tourne en MODE CSV SEUL.
 try:
+    from scraper.ecriture_sure import reecrire
     from scraper.sheets import _client, _open_worksheet, append_log
     SHEETS_OK = True
 except Exception:                                    # pragma: no cover
@@ -564,10 +565,7 @@ def write_tab(sh, rows: List[List]) -> int:
             keep[str(r[0]).strip()] = r
     for r in rows:
         keep[str(r[0])] = r
-    ws.clear()
-    ws.update(range_name="A1",
-              values=[list(REV_HEADER)] + [keep[d] for d in sorted(keep)],
-              value_input_option="RAW")
+    reecrire(ws, [list(REV_HEADER)] + [keep[d] for d in sorted(keep)])
     try:
         ws.hide()
     except Exception:
@@ -621,8 +619,7 @@ def merge_pseudos(sh, pairs: Dict[str, str]) -> Dict[str, int]:
             if not str(row[i_wal]).strip():
                 row[i_wal] = addr
                 filled += 1
-    ws.clear()
-    ws.update(range_name="A1", values=vals, value_input_option="RAW")
+    reecrire(ws, vals, pas=len(vals))
     return {"nouveaux": added, "wallets_completes": filled}
 
 

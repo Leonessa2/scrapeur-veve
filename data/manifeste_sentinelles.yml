@@ -899,6 +899,109 @@ workflows:
   preuve: run
   pourquoi_preuve: 'ne committe QUE s''il y a un diff : sans changement il ne laisse AUCUNE trace d''ecriture, et un sain passerait pour mort'
 
+# ── 24/12/2026 — LES DEPOTS NES APRES LE MANIFESTE (audit du relecteur).
+#    Ils construisent des sites et n'alertaient personne : `encyclo`, `vigie`,
+#    `cercle` et `kiosque` n'ont aucune alerte Discord a eux.
+#    ⛔ Criticite et fenetres PROPOSEES, pas validees par Preda.
+- depot: encyclo
+  fichier: lire-sheet.yml
+  nom: Lire le Sheet
+  cadence: 17 4 * * *
+  ecrit: []
+  alerte_echec: non
+  fenetre_h: 36
+  critique: false
+  source_fenetre: propose-2026-12-24
+  source_critique: propose-2026-12-24
+  valide_critique: false
+  valide_fenetre: false
+  preuve: run
+  pourquoi_preuve: 'vevewiki.fr : la lecture du matin, qui lance la construction'
+- depot: encyclo
+  fichier: construire.yml
+  nom: Construire le wiki
+  cadence: apres Lire le Sheet
+  ecrit: []
+  alerte_echec: non
+  fenetre_h: 36
+  critique: false
+  source_fenetre: propose-2026-12-24
+  source_critique: propose-2026-12-24
+  valide_critique: false
+  valide_fenetre: false
+  preuve: run
+  pourquoi_preuve: 'vevewiki.fr : muet, le site sert la veille'
+- depot: gazette
+  fichier: construire.yml
+  nom: Construire vevefrance
+  cadence: 17 2 * * *
+  ecrit: []
+  alerte_echec: oui
+  fenetre_h: 36
+  critique: false
+  source_fenetre: propose-2026-12-24
+  source_critique: propose-2026-12-24
+  valide_critique: false
+  valide_fenetre: false
+  preuve: run
+  pourquoi_preuve: 'vevefrance.fr : muet, le site sert la veille'
+- depot: vigie
+  fichier: envoi-essai.yml
+  nom: Envoi vers l'essai
+  cadence: 23 5,15 * * *
+  ecrit: []
+  alerte_echec: non
+  fenetre_h: 36
+  critique: false
+  source_fenetre: propose-2026-12-24
+  source_critique: propose-2026-12-24
+  valide_critique: false
+  valide_fenetre: false
+  preuve: run
+  pourquoi_preuve: 'digitalcollectible.net (essai)'
+- depot: vigie
+  fichier: mesure.yml
+  nom: Mesure des sources
+  cadence: 17 6 * * 1
+  ecrit: []
+  alerte_echec: non
+  fenetre_h: 216
+  critique: false
+  source_fenetre: propose-2026-12-24
+  source_critique: propose-2026-12-24
+  valide_critique: false
+  valide_fenetre: false
+  preuve: run
+  pourquoi_preuve: 'digitalcollectible.net : mesure du lundi'
+- depot: cercle
+  fichier: construire.yml
+  nom: Construire le site
+  cadence: 41 9 * * *
+  ecrit: []
+  alerte_echec: non
+  fenetre_h: 36
+  critique: false
+  source_fenetre: propose-2026-12-24
+  source_critique: propose-2026-12-24
+  valide_critique: false
+  valide_fenetre: false
+  preuve: run
+  pourquoi_preuve: 'vevecollectors.com (essai)'
+- depot: kiosque
+  fichier: construire.yml
+  nom: Construire et publier
+  cadence: 43 9 * * *
+  ecrit: []
+  alerte_echec: non
+  fenetre_h: 36
+  critique: false
+  source_fenetre: propose-2026-12-24
+  source_critique: propose-2026-12-24
+  valide_critique: false
+  valide_fenetre: false
+  preuve: run
+  pourquoi_preuve: 'les petits sites du kiosque'
+
 # ═══════════════════════════════════════════════════════════════════════════
 # LOT S (27/11/2026) — lu par scraper/sentinelle_lot_s.py
 #
@@ -910,7 +1013,9 @@ workflows:
 # jetons.
 # ═══════════════════════════════════════════════════════════════════════════
 lot_s:
-  depots: [Leonessa2/scrapeur-veve, Leonessa2/jetonveve]
+  # 24/12/2026 : + les depots des sites, dont quatre n'alertaient pas tout seuls.
+  depots: [Leonessa2/scrapeur-veve, Leonessa2/jetonveve, Leonessa2/encyclo, Leonessa2/gazette,
+           Leonessa2/vigie, Leonessa2/cercle, Leonessa2/kiosque]
 
   # A. Age du FICHIER (pas du run). max_age_j en jours.
   fraicheur:

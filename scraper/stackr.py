@@ -507,8 +507,8 @@ def write_book(spreadsheet_id: str, book: PseudoBook) -> None:
     sh = _client().open_by_key(spreadsheet_id)
     ws = _open_worksheet(sh, PSEUDOS_TAB, cols=len(PSEUDOS_HEADER))
     grid = book.as_grid()
-    ws.clear()
-    ws.update(range_name="A1", values=grid, value_input_option="RAW")
+    from scraper.ecriture_sure import reecrire
+    reecrire(ws, grid, pas=len(grid))
     try:
         ws.freeze(rows=1, cols=2)      # username + Type de compte figes (Preda)
         ws.format("1:1", {"textFormat": {"bold": True}})

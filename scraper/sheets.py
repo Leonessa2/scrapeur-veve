@@ -49,6 +49,7 @@ from scraper import couvertures_chaine as _cc
 # donc le reutiliser ici serait un import circulaire. L'accord des deux
 # parseurs est epingle par tests/test_burn_prevu.py au lieu d'etre suppose.
 from scraper import burn_prevu
+from scraper.ecriture_sure import reecrire
 from scraper.veve_scraper import build_veve_url
 
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
@@ -531,10 +532,14 @@ def _fill_new_cold(rec: Dict[str, Any]) -> None:
 def _normalise(rec: Dict[str, Any]) -> Dict[str, Any]:
     """Fold tracker duplicates into the canonical columns, format the fee, strip
     dropped columns. Mutates and returns `rec`."""
-    rec["veve_series_name"] = rec.get("veve_series_name") or rec.get("series_name")
-    rec["veve_brand"] = rec.get("veve_brand") or rec.get("brand_name")
-    rec["veve_licensor"] = rec.get("veve_licensor") or rec.get("licensor_name")
-    rec["edition_type"] = rec.get("edition_type") or rec.get("edition")
+    # ⛔ `or ""` A LA FIN : sans lui, une fiche sans type d'edition donnait `None`,
+    # que Google lit « ne touche pas a la cellule ». Depuis que l'onglet n'est
+    # plus vide avant ecriture (04/12), elle gardait le type de la fiche qui
+    # occupait sa ligne la veille (753 fiches, repare le 24/12/2026).
+    rec["veve_series_name"] = rec.get("veve_series_name") or rec.get("series_name") or ""
+    rec["veve_brand"] = rec.get("veve_brand") or rec.get("brand_name") or ""
+    rec["veve_licensor"] = rec.get("veve_licensor") or rec.get("licensor_name") or ""
+    rec["edition_type"] = rec.get("edition_type") or rec.get("edition") or ""
     if rec.get("market_fee") not in (None, ""):
         rec["market_fee"] = _fmt_fee(rec.get("market_fee"))
     rec["veve_url"] = build_veve_url(rec.get("category"), rec.get("veve_uuid"),
@@ -696,12 +701,9 @@ def sync_catalogue(products: List[Dict[str, Any]], spreadsheet_id: str,
         # 2) ECRITURE SANS EFFACEMENT PREALABLE : on agrandit si besoin, on ecrit
         #    par-dessus, PUIS on vide seulement les lignes en trop. Un echec en
         #    route laisse l'ancien contenu (au pire melange), jamais un onglet vide.
-        if ws.row_count < len(grid):
-            ws.resize(rows=len(grid))
-        ws.update(range_name="A1", values=grid, value_input_option="RAW")
-        if ws.row_count > len(grid):
-            ws.batch_clear([f"A{len(grid) + 1}:"
-                            f"{gspread.utils.rowcol_to_a1(ws.row_count, max(ws.col_count, len(cols)))}"])
+        #    24/12/2026 : passe par `reecrire`, qui ecrit aussi les trous (un
+        #    `None` laisse a Google aurait garde la valeur de la fiche d'avant).
+        reecrire(ws, grid, pas=len(grid))
         try:
             ws.freeze(rows=1)
         except Exception:
@@ -855,9 +857,7 @@ def _write_marques(sh, records, brand_imgs: Optional[Dict[str, str]] = None) -> 
                      b["n_collectibles"], b["n_comics"]])
 
     ws = _open_worksheet(sh, MARQUES_TAB, cols=len(MARQUES_HEADER))
-    ws.clear()
-    ws.update(range_name="A1", values=[MARQUES_HEADER] + rows,
-              value_input_option="RAW")
+    reecrire(ws, [MARQUES_HEADER] + rows)
     try:
         ws.freeze(rows=1)
         ws.format("1:1", {"textFormat": {"bold": True}})
@@ -1035,13 +1035,7 @@ def sync_dynamic(items: List[Dict[str, Any]], spreadsheet_id: str) -> Dict[str, 
     # Rewrite the hidden state tab with the latest values.
     state_grid = [DYN_STATE_HEADER] + [[new_state[k].get(c, "") for c in DYN_STATE_HEADER]
                                        for k in new_state]
-    state_ws.clear()
-    for i in range(0, len(state_grid), 20000):
-        if i == 0:
-            state_ws.update(range_name="A1", values=state_grid[:20000],
-                            value_input_option="RAW")
-        else:
-            state_ws.append_rows(state_grid[i:i + 20000], value_input_option="RAW")
+    reecrire(state_ws, state_grid)
     try:
         state_ws.hide()
     except Exception:
