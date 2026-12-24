@@ -24,6 +24,7 @@ import datetime as _dt
 from typing import Any, Dict, List, Optional, Tuple
 
 from scraper.collectchain import ACTIVITY_FIELDS, WINDOWS
+from scraper.ecriture_sure import reecrire
 from scraper.sheets import (_client, _open_worksheet, _now, append_log,
                             summary_details, CATALOGUE_TABS,
                             LEGACY_CATALOGUE_TAB, DYN_STATE_TAB)
@@ -97,8 +98,7 @@ def write_meta(spreadsheet_id: str, meta: Dict[str, Any],
     for k in ("total_addresses", "total_transactions", "transactions_today"):
         if totals and totals.get(k) is not None:
             rows.append([k, totals[k]])
-    ws.clear()
-    ws.update(range_name="A1", values=rows, value_input_option="RAW")
+    reecrire(ws, rows)
     # Technical bookmark, not a page: keep it out of sight.
     try:
         ws.hide()
@@ -288,13 +288,7 @@ def write_revenue(spreadsheet_id: str, rev_rows: List[Dict[str, Any]]) -> None:
     ws = _open_worksheet(sh, REVENUE_TAB, cols=len(REVENUE_HEADER))
     grid = [REVENUE_HEADER] + [[r.get(c, "") for c in REVENUE_HEADER]
                                for r in rev_rows]
-    ws.clear()
-    for i in range(0, len(grid), CHUNK):
-        if i == 0:
-            ws.update(range_name="A1", values=grid[:CHUNK],
-                      value_input_option="RAW")
-        else:
-            ws.append_rows(grid[i:i + CHUNK], value_input_option="RAW")
+    reecrire(ws, grid, pas=CHUNK)
     try:
         ws.freeze(rows=1)
         ws.format("1:1", {"textFormat": {"bold": True}})
@@ -337,8 +331,7 @@ def merge_listing_daily(spreadsheet_id: str, rows: List[Dict[str, Any]],
               - _dt.timedelta(days=RETENTION_DAYS)).strftime("%Y-%m-%d")
     grid = [list(LISTING_HEADER)] + [[d] + existing[d]
                                      for d in sorted(existing) if d >= cutoff]
-    ws.clear()
-    ws.update(range_name="A1", values=grid, value_input_option="RAW")
+    reecrire(ws, grid)
     try:
         ws.hide()
     except Exception:
@@ -370,12 +363,7 @@ def merge_escrow(spreadsheet_id: str, deposits: List[Dict[str, Any]]) -> int:
                            "seller_wallet": d["seller_wallet"], "ts": d["ts"]}
     grid = [ESCROW_HEADER] + [[existing[k].get(c, "") for c in ESCROW_HEADER]
                               for k in existing]
-    ws.clear()
-    for i in range(0, len(grid), CHUNK):
-        if i == 0:
-            ws.update(range_name="A1", values=grid[:CHUNK], value_input_option="RAW")
-        else:
-            ws.append_rows(grid[i:i + CHUNK], value_input_option="RAW")
+    reecrire(ws, grid, pas=CHUNK)
     try:
         ws.hide()
     except Exception:

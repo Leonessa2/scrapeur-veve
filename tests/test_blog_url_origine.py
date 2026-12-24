@@ -4,9 +4,11 @@ from scraper import blog
 
 class FauxOnglet:
     row_count = 2
+    col_count = 50
     def __init__(self, lignes): self.lignes = lignes; self.ecrit = None
     def get_all_records(self): return self.lignes
-    def clear(self): pass
+    def clear(self): raise AssertionError("jamais de clear avant ecriture")
+    def batch_clear(self, plages): pass
     def update(self, range_name, values, value_input_option): self.ecrit = values
     def freeze(self, rows): pass
     def format(self, *a): pass

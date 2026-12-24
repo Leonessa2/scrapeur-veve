@@ -1,0 +1,36 @@
+# ⚠️ DEPOT : Leonessa2/scrapeur-veve · CHEMIN : .github/workflows/repare-edition-type.yml (24/12/2026)
+# 🩹 Reparation unique : vide les types d'edition qui ont glisse d'une fiche a
+# l'autre entre le 05/12 et le 24/12. A la main seulement.
+# Par defaut SIMULATION (rien ecrit). appliquer = oui pour ecrire.
+name: Reparer edition_type (une fois)
+
+on:
+  workflow_dispatch:
+    inputs:
+      appliquer:
+        description: "Ecrire dans le Sheet (oui/non)"
+        required: false
+        default: "non"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veve-daily          # jamais en meme temps que le daily
+  cancel-in-progress: false
+
+jobs:
+  repare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      SHEET_ID: ${{ secrets.SHEET_ID }}
+      APPLIQUER: ${{ github.event.inputs.appliquer || 'non' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python outils/repare_edition_type.py

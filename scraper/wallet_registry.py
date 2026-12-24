@@ -26,6 +26,7 @@ from typing import Any, Dict, List
 
 from scraper.sheets import _client, _open_worksheet, append_log
 from scraper.chain_sheets import read_activity
+from scraper.ecriture_sure import reecrire
 from scraper.stackr import (PSEUDOS_TAB, PSEUDOS_HEADER, apply_type_validation,
                             apply_type_colors, apply_pseudo_formats)
 
@@ -87,12 +88,7 @@ def main() -> int:
         updated += 1
 
     grid = [PSEUDOS_HEADER] + [[r.get(c, "") for c in PSEUDOS_HEADER] for r in rows]
-    ws.clear()
-    for i in range(0, len(grid), 20000):
-        if i == 0:
-            ws.update(range_name="A1", values=grid[:20000], value_input_option="RAW")
-        else:
-            ws.append_rows(grid[i:i + 20000], value_input_option="RAW")
+    reecrire(ws, grid)
     try:
         ws.freeze(rows=1, cols=2)      # username + Type de compte figes (Preda)
         ws.format("1:1", {"textFormat": {"bold": True}})

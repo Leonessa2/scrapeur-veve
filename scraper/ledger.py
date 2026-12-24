@@ -69,6 +69,7 @@ from typing import Dict, List, Tuple
 
 from scraper.sheets import _client, _open_worksheet, append_log
 from scraper import sheet_format as _fmt
+from scraper.ecriture_sure import reecrire
 
 try:
     from scraper.collectchain import ZERO, MARKET_ESCROW, BURN_SINK
@@ -1538,12 +1539,7 @@ def _write_size_history(sh, size_rows, month):
             if str(r.get("snapshot_month", "")) != month]
     fresh = [[month] + row for row in size_rows]
     grid = [list(SIZE_HEADER)] + kept + fresh
-    ws.clear()
-    for i in range(0, len(grid), 50000):
-        if i == 0:
-            ws.update(range_name="A1", values=grid[:50000], value_input_option="RAW")
-        else:
-            ws.append_rows(grid[i:i + 50000], value_input_option="RAW")
+    reecrire(ws, grid, pas=50000)
     try:
         ws.freeze(rows=1)
         ws.format("1:1", {"textFormat": {"bold": True}})
@@ -1602,12 +1598,7 @@ def _enrich_pseudos(sh, profiles):
         print(f"    🟣C-PSEUDOS : {ajoutes} whale(s) ajoutee(s) "
               f"(absentes de l'annuaire).", flush=True)
     grid = [PSEUDOS_HEADER] + [[r.get(c, "") for c in PSEUDOS_HEADER] for r in rows]
-    ws.clear()
-    for i in range(0, len(grid), 20000):
-        if i == 0:
-            ws.update(range_name="A1", values=grid[:20000], value_input_option="RAW")
-        else:
-            ws.append_rows(grid[i:i + 20000], value_input_option="RAW")
+    reecrire(ws, grid)
     try:
         ws.freeze(rows=1)
         ws.format("1:1", {"textFormat": {"bold": True}})

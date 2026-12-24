@@ -45,6 +45,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from scraper import sheets
+from scraper.ecriture_sure import reecrire
 
 BLOG_BASE = "https://www.veve.me/blog"
 BLOG_TAB = "📝C-BLOG"
@@ -652,8 +653,7 @@ def sync_blog(articles: List[Dict[str, Any]], spreadsheet_id: str) -> Dict[str, 
     grid = [BLOG_HEADER] + [[rec.get(col, "") for col in BLOG_HEADER]
                             for rec in ordered]
 
-    ws.clear()
-    ws.update(range_name="A1", values=grid, value_input_option="RAW")
+    reecrire(ws, grid, pas=len(grid))      # jamais de clear : 24/12/2026
     try:
         ws.freeze(rows=1)
         ws.format("1:1", {"textFormat": {"bold": True}})

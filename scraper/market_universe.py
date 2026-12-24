@@ -36,6 +36,7 @@ from typing import Dict, List
 
 import requests
 
+from scraper.ecriture_sure import reecrire
 from scraper.sheets import _client, _open_worksheet, append_log
 
 URL = "https://www.stackr.world/api/trpc/publicVeve.getElements?input="
@@ -212,10 +213,7 @@ def write_tab(sh, ligne: List) -> int:
         if r and str(r[0]).strip() and str(r[0]) != "date":
             keep[str(r[0]).strip()] = r
     keep[str(ligne[0])] = ligne
-    ws.clear()
-    ws.update(range_name="A1",
-              values=[list(HEADER)] + [keep[d] for d in sorted(keep)],
-              value_input_option="RAW")
+    reecrire(ws, [list(HEADER)] + [keep[d] for d in sorted(keep)])
     try:
         ws.hide()
     except Exception:

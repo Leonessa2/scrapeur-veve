@@ -105,6 +105,12 @@ PROPRIETAIRE = {
     # ⭐ Releves le 07/08 dans les `-R` de merge-transfers.yml, pas devines.
     "astronema": "Leonessa2",
     "paolo": "Leonessa2",
+    # 24/12/2026 : les depots des sites (publics, donc lisibles par le jeton).
+    "encyclo": "Leonessa2",
+    "gazette": "Leonessa2",
+    "vigie": "Leonessa2",
+    "cercle": "Leonessa2",
+    "kiosque": "Leonessa2",
 }
 
 # ⭐⭐⭐ TROIS SORTES DE CIBLES, ET LES CONFONDRE SERAIT LE PIRE DES DEUX MONDES.
