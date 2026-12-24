@@ -791,9 +791,11 @@ workflows:
   - git:data/tracked_accounts.csv
   - sheet
   alerte_echec: non
-  fenetre_h: 6
+  # 24/12/2026 : 6 -> 30 h. GitHub ne lance ce cron horaire que 2 a 3 fois par jour ;
+  # du 02/12 au 24/12, trous de 26,1 h, 21,4 h et 19,9 h, tous sans panne.
+  fenetre_h: 30
   critique: false
-  source_fenetre: propose-2026-08-07
+  source_fenetre: relecteur-2026-12-24
   source_critique: preda-2026-08-07
   valide_critique: true
   valide_fenetre: false
