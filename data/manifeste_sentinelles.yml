@@ -37,6 +37,8 @@
 #    `workflow_run` ne franchit pas la frontiere d'un depot : le jeudi il part
 #    quand meme et ecrit du perime, avec un run VERT. Regle appliquee :
 #    date(consommateur) > date(producteur).
+#    ⏳ 24/12/2026 : `delai_ordre_h` (sur le consommateur) = temps laisse pour
+#       repasser apres le producteur avant d'alerter. Absent = 0 h.
 #    ⏳ Correctif NON OBSERVABLE avant le 12/08 (cron mercredi) : « depose »
 #       n'est pas « prouve ».
 #
@@ -649,9 +651,11 @@ workflows:
   - git:data/hprix_watermark.txt
   - sheet
   alerte_echec: non
-  fenetre_h: 8
+  # 24/12/2026 : 8 -> 15 h (relecteur : « environ 14 h » ; 14,1 et 14,2 h vus les 15 et 16/12). Cron toutes les 3 h, mais GitHub n'en lance
+  # que 2 a 4 par jour ; un passage tardif ne perd rien (watermark).
+  fenetre_h: 15
   critique: true
-  source_fenetre: propose-2026-08-07
+  source_fenetre: relecteur-2026-12-24
   source_critique: preda-2026-08-07
   pourquoi_critique: le pont prix, 7x/jour — alimente l'historique et les extremes
   valide_critique: true
@@ -674,6 +678,9 @@ workflows:
   pourquoi_critique: 'le grand livre : gele 15 jours sans un seul run rouge'
   depend_de:
   - jetonveve/analytics.yml
+  # 24/12/2026 (relecteur) : analytics le mercredi, ledger-writer le jeudi 22:00 UTC.
+  # On ne crie que s'il n'est pas repasse 48 h apres analytics.
+  delai_ordre_h: 48
   valide_critique: true
   valide_fenetre: false
   preuve: ecriture

@@ -197,6 +197,59 @@ def test_l_ordre_correct_ne_declenche_rien():
     assert not S.desordres(cs, [prod, conso])
 
 
+# ⏳ 24/12/2026 — `delai_ordre_h` : l'ordre normal de la semaine n'est pas une panne.
+def _semaine(analytics_h, ledger_h, **kw):
+    prod = entree(depot="jetonveve", fichier="analytics.yml", fenetre_h=216)
+    conso = entree(fichier="ledger-writer.yml", fenetre_h=216,
+                   depend_de=["jetonveve/analytics.yml"], **kw)
+    src = SourceFactice(runs={"analytics.yml": il_y_a(analytics_h),
+                              "ledger-writer.yml": il_y_a(ledger_h)})
+    cs = {c.cle: c for c in (S.ausculter(prod, src), S.ausculter(conso, src))}
+    return S.rapport(cs, [prod, conso], 0)
+
+
+def test_entre_analytics_et_le_ledger_du_jeudi_on_ne_crie_pas():
+    """Le cas du 23/12/2026 : analytics il y a 6 h, ledger il y a 138 h."""
+    msg, alarme = _semaine(6, 138, delai_ordre_h=48)
+    assert not alarme, msg
+    assert _semaine(6, 138)[1], "sans le delai, l'ancienne regle criait"
+
+
+@pytest.mark.parametrize("analytics_h, crie", [(47, False), (49, True)])
+def test_le_delai_d_ordre_est_bien_48_h(analytics_h, crie):
+    msg, alarme = _semaine(analytics_h, 170, delai_ordre_h=48)
+    assert alarme is crie
+    assert ("n'est pas repasse dans les 48 h" in msg) is crie
+
+
+def test_le_ledger_repasse_apres_analytics_ne_crie_jamais():
+    assert not _semaine(100, 60, delai_ordre_h=48)[1]
+
+
+def _du_vrai_manifeste(cle):
+    import pathlib
+    import yaml
+    p = pathlib.Path(__file__).resolve().parents[1] / "data" / "manifeste_sentinelles.yml"
+    ws = yaml.safe_load(p.read_text(encoding="utf-8"))["workflows"]
+    return ws, next(e for e in ws if f"{e['depot']}/{e['fichier']}" == cle)
+
+
+def test_le_VRAI_manifeste_porte_les_reglages_du_24_12():
+    ws, ledger = _du_vrai_manifeste("scrapeur-veve/ledger-writer.yml")
+    assert ledger["delai_ordre_h"] == 48 and ledger["fenetre_h"] == 216
+    assert [e["fichier"] for e in ws if e.get("delai_ordre_h")] == ["ledger-writer.yml"], \
+        "les autres dependances gardent la regle stricte"
+    _, pont = _du_vrai_manifeste("scrapeur-veve/hprix-bridge.yml")
+    assert pont["fenetre_h"] == 15
+
+
+@pytest.mark.parametrize("age_h, crie", [(8.2, False), (14.3, False), (15.5, True)])
+def test_le_pont_prix_ne_crie_plus_pour_un_retard_de_GitHub(age_h, crie):
+    _, pont = _du_vrai_manifeste("scrapeur-veve/hprix-bridge.yml")
+    c = S.ausculter(pont, SourceFactice(runs={"hprix-bridge.yml": il_y_a(age_h)}))
+    assert c.en_retard is crie
+
+
 # ═══════════════════════════════════════════════════════════════════════════
 # 5. ELLE PARLE MEME QUAND TOUT VA BIEN, ET ELLE DIT CE QU'ELLE IGNORE
 # ═══════════════════════════════════════════════════════════════════════════

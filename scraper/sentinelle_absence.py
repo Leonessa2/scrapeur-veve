@@ -319,9 +319,18 @@ def ausculter(entree: dict, source: Source) -> Constat:
     return c
 
 
-def desordres(constats: dict, manifeste: list) -> list:
+def desordres(constats: dict, manifeste: list,
+              maintenant: datetime | None = None) -> list:
     """⭐⭐⭐ L'ORDRE : un consommateur doit etre PLUS FRAIS que son producteur.
-    Les deux peuvent etre dans leur fenetre et le resultat etre faux quand meme."""
+    Les deux peuvent etre dans leur fenetre et le resultat etre faux quand meme.
+
+    ⏳ `delai_ordre_h` (24/12/2026, facultatif, sur le CONSOMMATEUR) : le temps
+    qu'on lui laisse pour passer APRES son producteur. `analytics` passe le
+    mercredi, `ledger-writer` le jeudi soir : entre les deux, « plus vieux que
+    son producteur » est l'ordre NORMAL de la semaine, pas une panne (fausse
+    alerte vue chaque semaine depuis le 02/12). Sans ce champ : 0 h, on crie
+    tout de suite, comme avant."""
+    m = maintenant or datetime.now(timezone.utc)
     out = []
     for e in manifeste:
         cle = f"{e['depot']}/{e['fichier']}"
@@ -329,7 +338,8 @@ def desordres(constats: dict, manifeste: list) -> list:
             a, b = constats.get(cle), constats.get(prod)
             if not a or not b or a.vu_le is None or b.vu_le is None:
                 continue
-            if a.vu_le < b.vu_le:
+            delai = timedelta(hours=float(e.get("delai_ordre_h") or 0))
+            if a.vu_le < b.vu_le and m - b.vu_le >= delai:
                 out.append((cle, prod, b.vu_le - a.vu_le))
     return out
 
@@ -343,6 +353,7 @@ def rapport(constats: dict, manifeste: list, non_validees: int) -> tuple[str, bo
     introuvables = [(c.cle, x) for c in constats.values() for x in c.introuvables]
     hors = {c.cle for c in constats.values() if c.hors_portee}
     ordre = desordres(constats, manifeste)
+    delais = {f"{e['depot']}/{e['fichier']}": e.get("delai_ordre_h") for e in manifeste}
     faibles = sum(1 for c in constats.values() if c.preuve == "run")
 
     alarme = bool(en_retard or jamais or ordre or aveugles)
@@ -361,6 +372,11 @@ def rapport(constats: dict, manifeste: list, non_validees: int) -> tuple[str, bo
     for c in jamais:
         L.append(f"{'🔥' if c.critique else '🟠'} `{c.cle}` — **aucun run reussi**, jamais.")
     for cle, prod, ecart in ordre:
+        if delais.get(cle):
+            L.append(f"🔥 `{cle}` **n'est pas repasse dans les {float(delais[cle]):.0f} h** "
+                     f"qui ont suivi son producteur `{prod}` : ce qu'il a publie date "
+                     f"d'avant (**{ecart.total_seconds()/3600:.0f} h** d'ecart).")
+            continue
         L.append(f"🔥 `{cle}` a ete vu **{ecart.total_seconds()/3600:.0f} h AVANT** son "
                  f"producteur `{prod}` : il a donc travaille sur du perime, "
                  f"**avec un run vert**.")
